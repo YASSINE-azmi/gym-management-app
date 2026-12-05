@@ -4,6 +4,7 @@ import com.gym.controller.MainController;
 import com.gym.dao.Database;
 import com.gym.dao.SettingDao;
 import com.gym.util.I18n;
+import com.gym.util.Theme;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -24,13 +25,15 @@ public class App extends Application {
     public void init() throws Exception {
         Files.createDirectories(DATA_FILE.getParent());
         Database.init("jdbc:sqlite:" + DATA_FILE, DATA_FILE.getParent().resolve("backups"));
-        I18n.setLanguage(new SettingDao().get("language", I18n.DEFAULT_LANGUAGE));
+        SettingDao settings = new SettingDao();
+        I18n.setLanguage(settings.get("language", I18n.DEFAULT_LANGUAGE));
+        Theme.set(settings.get("theme", Theme.LIGHT));
     }
 
     @Override
     public void start(Stage stage) {
         Scene scene = new Scene(load("login"), 1000, 650);
-        scene.getStylesheets().add(App.class.getResource("style.css").toExternalForm());
+        Theme.apply(scene);
         stage.setTitle(I18n.t("app.title"));
         stage.setScene(scene);
         stage.show();

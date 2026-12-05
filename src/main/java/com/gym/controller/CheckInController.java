@@ -1,6 +1,7 @@
 package com.gym.controller;
 
 import com.gym.util.I18n;
+import com.gym.util.Theme;
 import com.gym.dao.AttendanceDao;
 import com.gym.dao.MemberDao;
 import com.gym.model.Attendance;
@@ -124,7 +125,7 @@ public class CheckInController {
 
     private void showMessage(String text, boolean warning) {
         messageLabel.setText(text);
-        messageLabel.setStyle(warning ? "-fx-text-fill: #c62828;" : "-fx-text-fill: #2e7d32;");
+        Theme.mark(messageLabel, warning);
     }
 
     private static MemberStatus status(MemberOverview r) {

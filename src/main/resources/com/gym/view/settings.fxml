@@ -16,6 +16,10 @@
     <HBox spacing="10" alignment="CENTER_LEFT">
         <Label text="%settings.language" labelFor="$languageCombo" style="-fx-font-weight: bold;"/>
         <ComboBox fx:id="languageCombo" prefWidth="160"/>
+        <Label text="%settings.theme" labelFor="$themeCombo" style="-fx-font-weight: bold;">
+            <padding><Insets left="20"/></padding>
+        </Label>
+        <ComboBox fx:id="themeCombo" prefWidth="140"/>
     </HBox>
 
     <VBox spacing="8" maxWidth="320">

@@ -1,6 +1,7 @@
 package com.gym.controller;
 
 import com.gym.util.I18n;
+import com.gym.util.Theme;
 import com.gym.dao.PaymentDao;
 import com.gym.model.PaymentDetails;
 import com.gym.util.Forms;
@@ -83,7 +84,7 @@ public class PaymentsController {
 
     private void showMessage(String text, boolean error) {
         messageLabel.setText(text);
-        messageLabel.setStyle(error ? "-fx-text-fill: #c62828;" : "");
+        Theme.mark(messageLabel, error);
     }
 
     private static SimpleStringProperty text(String value) {

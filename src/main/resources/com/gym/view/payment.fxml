@@ -27,6 +27,6 @@
     <Label text="%field.method" labelFor="$methodCombo" GridPane.rowIndex="4"/>
     <ComboBox fx:id="methodCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"
+    <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"
            GridPane.rowIndex="5" GridPane.columnSpan="2"/>
 </GridPane>

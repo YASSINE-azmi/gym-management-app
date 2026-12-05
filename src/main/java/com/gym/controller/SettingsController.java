@@ -1,6 +1,7 @@
 package com.gym.controller;
 
 import com.gym.util.I18n;
+import com.gym.util.Theme;
 import com.gym.App;
 import com.gym.dao.AdminDao;
 import com.gym.dao.SettingDao;
@@ -21,6 +22,7 @@ public class SettingsController {
     @FXML private Label messageLabel;
     @FXML private Label dataFileLabel;
     @FXML private ComboBox<String> languageCombo;
+    @FXML private ComboBox<String> themeCombo;
 
     private final AdminDao adminDao = new AdminDao();
 
@@ -42,6 +44,32 @@ public class SettingsController {
         });
         languageCombo.setValue(I18n.language());
         languageCombo.valueProperty().addListener((obs, old, code) -> changeLanguage(code));
+
+        themeCombo.getItems().setAll(Theme.LIGHT, Theme.DARK);
+        themeCombo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(String name) {
+                return name == null ? "" : I18n.t("theme." + name);
+            }
+
+            @Override
+            public String fromString(String text) {
+                return null; // not editable
+            }
+        });
+        themeCombo.setValue(Theme.current());
+        themeCombo.valueProperty().addListener((obs, old, name) -> changeTheme(name));
+    }
+
+    private void changeTheme(String name) {
+        try {
+            new SettingDao().set("theme", name);
+        } catch (SQLException e) {
+            show(I18n.t("error.db", e.getMessage()), true);
+            return;
+        }
+        Theme.set(name);
+        Theme.apply(themeCombo.getScene()); // restyles the whole window at once, no reload needed
     }
 
     private void changeLanguage(String code) {
@@ -85,6 +113,6 @@ public class SettingsController {
 
     private void show(String text, boolean error) {
         messageLabel.setText(text);
-        messageLabel.setStyle(error ? "-fx-text-fill: #c62828;" : "-fx-text-fill: #2e7d32;");
+        Theme.mark(messageLabel, error);
     }
 }

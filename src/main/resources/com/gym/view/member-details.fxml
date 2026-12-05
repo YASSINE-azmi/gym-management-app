@@ -41,7 +41,7 @@
         <Label fx:id="notesLabel" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
     </GridPane>
 
-    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+    <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
 
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="subscriptionsTab" text="%details.subscriptions">

@@ -64,6 +64,8 @@ class I18nTest {
         }
         used.add("method.CASH");
         used.add("method.CARD");
+        used.add("theme." + Theme.LIGHT);
+        used.add("theme." + Theme.DARK);
 
         Set<String> missing = new TreeSet<>(used);
         missing.removeAll(keys("messages_en.properties"));

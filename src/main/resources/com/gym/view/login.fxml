@@ -17,7 +17,7 @@
         <PasswordField fx:id="passwordField" promptText="%login.password" accessibleText="%login.password"/>
         <PasswordField fx:id="confirmField" promptText="%login.confirm" accessibleText="%login.confirm"/>
 
-        <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+        <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
         <Button fx:id="submitButton" defaultButton="true" maxWidth="Infinity" onAction="#onSubmit"/>
     </VBox>
 </StackPane>

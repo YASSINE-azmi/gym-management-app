@@ -1,24 +1,53 @@
+/*
+ * Light theme (default). Every color is a variable set once on .root;
+ * dark.css only overrides these variables, so the rules below serve both themes.
+ * -fx-base / -fx-background / -fx-control-inner-background / -fx-accent drive JavaFX's own controls
+ * (tables, fields, combos, date pickers, charts); the -gym-* ones drive this app's own styles.
+ */
 .root {
+    -fx-base: #ececec;
+    -fx-background: #f5f7fa;
+    -fx-control-inner-background: #ffffff;
+    -fx-accent: #1e88e5;
+    -fx-focus-color: #1e88e5;
+
+    -gym-surface: #ffffff;
+    -gym-border: #e0e0e0;
+    -gym-title: #263238;
+    -gym-accent: #1e88e5;
+    -gym-accent-hover: #1565c0;
+    -gym-sidebar: #263238;
+    -gym-sidebar-text: #cfd8dc;
+    -gym-sidebar-hover: #37474f;
+    -gym-error: #c62828;
+    -gym-success: #2e7d32;
+    -gym-warning: #ef6c00;
+    -gym-muted: #757575;
+
     -fx-font-family: "Segoe UI", sans-serif;
     -fx-font-size: 13px;
-    -fx-background-color: #f5f7fa;
+    -fx-background-color: -fx-background;
 }
 
 .page-title {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
-    -fx-text-fill: #263238;
+    -fx-text-fill: -gym-title;
 }
+
+/* Messages under forms and screens (see Theme.message) */
+.error-text { -fx-text-fill: -gym-error; }
+.success-text { -fx-text-fill: -gym-success; }
 
 /* Main action of each screen/dialog (Save, Check in, OK, Log in) */
 .button:default {
-    -fx-background-color: #1e88e5;
+    -fx-background-color: -gym-accent;
     -fx-text-fill: white;
     -fx-background-radius: 4;
 }
 
 .button:default:hover {
-    -fx-background-color: #1565c0;
+    -fx-background-color: -gym-accent-hover;
 }
 
 .table-view .column-header .label {
@@ -26,10 +55,10 @@
 }
 
 /* Member status colors (see MemberStatus.cssClass) */
-.status-active { -fx-text-fill: #2e7d32; -fx-font-weight: bold; }
-.status-expiring-soon { -fx-text-fill: #ef6c00; -fx-font-weight: bold; }
-.status-expired { -fx-text-fill: #c62828; -fx-font-weight: bold; }
-.status-none { -fx-text-fill: #757575; }
+.status-active { -fx-text-fill: -gym-success; -fx-font-weight: bold; }
+.status-expiring-soon { -fx-text-fill: -gym-warning; -fx-font-weight: bold; }
+.status-expired { -fx-text-fill: -gym-error; -fx-font-weight: bold; }
+.status-none { -fx-text-fill: -gym-muted; }
 
 /* keep status text readable on the blue selected row */
 .table-row-cell:selected .status-active,
@@ -40,9 +69,9 @@
 }
 
 .card {
-    -fx-background-color: white;
+    -fx-background-color: -gym-surface;
     -fx-background-radius: 8;
-    -fx-border-color: #e0e0e0;
+    -fx-border-color: -gym-border;
     -fx-border-radius: 8;
     -fx-padding: 14 16 14 16;
     -fx-spacing: 4;
@@ -52,11 +81,11 @@
 .card-value {
     -fx-font-size: 26px;
     -fx-font-weight: bold;
-    -fx-text-fill: #1e88e5;
+    -fx-text-fill: -gym-accent;
 }
 
 .sidebar {
-    -fx-background-color: #263238;
+    -fx-background-color: -gym-sidebar;
     -fx-padding: 16 10 16 10;
     -fx-pref-width: 190;
 }
@@ -71,7 +100,7 @@
 .sidebar .toggle-button,
 .sidebar .button {
     -fx-background-color: transparent;
-    -fx-text-fill: #cfd8dc;
+    -fx-text-fill: -gym-sidebar-text;
     -fx-alignment: center-left;
     -fx-max-width: infinity;
     -fx-padding: 8 10 8 10;
@@ -80,11 +109,11 @@
 
 .sidebar .toggle-button:hover,
 .sidebar .button:hover {
-    -fx-background-color: #37474f;
+    -fx-background-color: -gym-sidebar-hover;
 }
 
 .sidebar .toggle-button:selected {
-    -fx-background-color: #1e88e5;
+    -fx-background-color: -gym-accent;
     -fx-text-fill: white;
 }
 

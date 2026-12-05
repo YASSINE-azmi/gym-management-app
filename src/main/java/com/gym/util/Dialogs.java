@@ -50,6 +50,7 @@ public final class Dialogs {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, yes, button("button.no", ButtonData.NO));
         alert.setHeaderText(null);
         alert.setTitle(I18n.t("app.title"));
+        alert.getDialogPane().getStylesheets().setAll(Theme.stylesheets());
         return alert.showAndWait().orElse(null) == yes;
     }
 
@@ -57,6 +58,7 @@ public final class Dialogs {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, message, button("button.ok", ButtonData.OK_DONE));
         alert.setHeaderText(null);
         alert.setTitle(I18n.t("app.title"));
+        alert.getDialogPane().getStylesheets().setAll(Theme.stylesheets());
         alert.showAndWait();
     }
 

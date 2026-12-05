@@ -18,7 +18,7 @@
         <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
         <Label text="%nav.dashboard" styleClass="page-title"/>
-        <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+        <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
 
         <HBox spacing="12">
             <VBox styleClass="card" HBox.hgrow="ALWAYS">

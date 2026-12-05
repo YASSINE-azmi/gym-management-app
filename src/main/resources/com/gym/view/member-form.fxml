@@ -38,6 +38,6 @@
     <Label text="%field.notes" labelFor="$notesArea" GridPane.rowIndex="7"/>
     <TextArea fx:id="notesArea" prefRowCount="3" wrapText="true" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 
-    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"
+    <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"
            GridPane.rowIndex="8" GridPane.columnSpan="2"/>
 </GridPane>

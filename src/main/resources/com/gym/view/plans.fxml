@@ -32,7 +32,7 @@
             <TextField fx:id="durationField" promptText="%plans.durationHint"/>
             <Label text="%field.price" labelFor="$priceField"/>
             <TextField fx:id="priceField" promptText="%plans.priceHint"/>
-            <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+            <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
             <HBox spacing="8">
                 <Button text="%action.save" defaultButton="true" onAction="#onSave"/>
                 <Button text="%action.new" onAction="#onNew"/>

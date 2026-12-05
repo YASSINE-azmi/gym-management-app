@@ -27,7 +27,7 @@
         <Button text="%members.export" onAction="#onExport"/>
     </HBox>
 
-    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+    <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
 
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder><Label text="%members.none"/></placeholder>

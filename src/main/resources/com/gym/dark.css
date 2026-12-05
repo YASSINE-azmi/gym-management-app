@@ -1,0 +1,21 @@
+/* Dark theme: loaded after style.css and only changes its color variables. */
+.root {
+    -fx-base: #3a3f44;
+    -fx-background: #1f2327;
+    -fx-control-inner-background: #2a2f34;
+    -fx-accent: #42a5f5;
+    -fx-focus-color: #42a5f5;
+
+    -gym-surface: #2a2f34;
+    -gym-border: #3d444b;
+    -gym-title: #eceff1;
+    -gym-accent: #42a5f5;
+    -gym-accent-hover: #64b5f6;
+    -gym-sidebar: #15181b;
+    -gym-sidebar-text: #b0bec5;
+    -gym-sidebar-hover: #2a2f34;
+    -gym-error: #ef5350;
+    -gym-success: #66bb6a;
+    -gym-warning: #ffa726;
+    -gym-muted: #9e9e9e;
+}
