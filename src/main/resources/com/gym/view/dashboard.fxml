@@ -23,25 +23,29 @@
         <HBox spacing="12">
             <VBox styleClass="card" HBox.hgrow="ALWAYS">
                 <Label fx:id="activeLabel" styleClass="card-value"/>
-                <Label text="%dashboard.active"/>
+                <Label text="%dashboard.active" wrapText="true"/>
             </VBox>
             <VBox styleClass="card" HBox.hgrow="ALWAYS">
                 <Label fx:id="revenueLabel" styleClass="card-value"/>
-                <Label text="%dashboard.revenueMonth"/>
+                <Label text="%dashboard.revenueMonth" wrapText="true"/>
+            </VBox>
+            <VBox styleClass="card" HBox.hgrow="ALWAYS">
+                <Label fx:id="profitLabel" styleClass="card-value"/>
+                <Label text="%dashboard.profitMonth" wrapText="true"/>
             </VBox>
             <VBox styleClass="card" HBox.hgrow="ALWAYS">
                 <Label fx:id="expiringLabel" styleClass="card-value"/>
-                <Label text="%dashboard.expiring7"/>
+                <Label text="%dashboard.expiring7" wrapText="true"/>
             </VBox>
             <VBox styleClass="card" HBox.hgrow="ALWAYS">
                 <Label fx:id="checkinsLabel" styleClass="card-value"/>
-                <Label text="%dashboard.checkinsToday"/>
+                <Label text="%dashboard.checkinsToday" wrapText="true"/>
             </VBox>
         </HBox>
 
         <HBox spacing="12" prefHeight="300">
             <BarChart fx:id="revenueChart" title="%dashboard.revenueChart"
-                      legendVisible="false" animated="false" HBox.hgrow="ALWAYS">
+                      legendVisible="true" animated="false" HBox.hgrow="ALWAYS">
                 <xAxis><CategoryAxis/></xAxis>
                 <yAxis><NumberAxis/></yAxis>
             </BarChart>

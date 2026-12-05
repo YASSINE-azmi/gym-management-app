@@ -78,6 +78,8 @@
     -fx-max-width: infinity;
 }
 
+.card-value.card-value-negative { -fx-text-fill: -gym-error; }
+
 .plan-card {
     -fx-pref-width: 230;
     -fx-max-width: 230;

@@ -20,6 +20,7 @@
             <ToggleButton text="%nav.checkin" userData="checkin" toggleGroup="$nav" onAction="#onNavigate"/>
             <ToggleButton text="%nav.plans" userData="plans" toggleGroup="$nav" onAction="#onNavigate"/>
             <ToggleButton text="%nav.payments" userData="payments" toggleGroup="$nav" onAction="#onNavigate"/>
+            <ToggleButton text="%nav.expenses" userData="expenses" toggleGroup="$nav" onAction="#onNavigate"/>
             <ToggleButton text="%nav.settings" userData="settings" toggleGroup="$nav" onAction="#onNavigate"/>
             <Region VBox.vgrow="ALWAYS"/>
             <Button text="%nav.logout" onAction="#onLogout"/>

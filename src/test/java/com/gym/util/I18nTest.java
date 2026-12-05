@@ -66,6 +66,9 @@ class I18nTest {
         used.add("method.CARD");
         used.add("theme." + Theme.LIGHT);
         used.add("theme." + Theme.DARK);
+        for (String category : com.gym.model.Expense.CATEGORIES) {
+            used.add("expense." + category);
+        }
 
         Set<String> missing = new TreeSet<>(used);
         missing.removeAll(keys("messages_en.properties"));

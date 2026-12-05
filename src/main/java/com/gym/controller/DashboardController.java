@@ -32,6 +32,7 @@ public class DashboardController {
     @FXML private Label errorLabel;
     @FXML private Label activeLabel;
     @FXML private Label revenueLabel;
+    @FXML private Label profitLabel;
     @FXML private Label expiringLabel;
     @FXML private Label checkinsLabel;
     @FXML private BarChart<String, Number> revenueChart;
@@ -63,16 +64,22 @@ public class DashboardController {
                     .sorted(Comparator.comparing(MemberOverview::endDate))
                     .toList();
             YearMonth thisMonth = YearMonth.from(today);
-            Map<YearMonth, Double> revenue = new StatsDao().revenueByMonth(thisMonth.minusMonths(11), thisMonth);
+            StatsDao stats = new StatsDao();
+            Map<YearMonth, Double> revenue = stats.revenueByMonth(thisMonth.minusMonths(11), thisMonth);
+            Map<YearMonth, Double> expenses = stats.expensesByMonth(thisMonth.minusMonths(11), thisMonth);
+            double profit = revenue.get(thisMonth) - expenses.get(thisMonth);
 
             activeLabel.setText(String.valueOf(active.size()));
             revenueLabel.setText(Forms.money(revenue.get(thisMonth)));
+            profitLabel.setText(Forms.money(profit));
+            if (profit < 0) {
+                profitLabel.getStyleClass().add("card-value-negative"); // a loss shows in red
+            }
             expiringLabel.setText(String.valueOf(expiring.size()));
             checkinsLabel.setText(String.valueOf(new AttendanceDao().findOn(today).size()));
 
-            XYChart.Series<String, Number> series = new XYChart.Series<>();
-            revenue.forEach((month, total) -> series.getData().add(new XYChart.Data<>(month.toString(), total)));
-            revenueChart.getData().add(series);
+            revenueChart.getData().add(series(I18n.t("dashboard.revenue"), revenue));
+            revenueChart.getData().add(series(I18n.t("nav.expenses"), expenses));
 
             Map<String, Long> perPlan = active.stream()
                     .collect(Collectors.groupingBy(MemberOverview::planName, TreeMap::new, Collectors.counting()));
@@ -85,6 +92,13 @@ public class DashboardController {
         } catch (SQLException e) {
             errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
+    }
+
+    private static XYChart.Series<String, Number> series(String name, Map<YearMonth, Double> byMonth) {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName(name);
+        byMonth.forEach((month, total) -> series.getData().add(new XYChart.Data<>(month.toString(), total)));
+        return series;
     }
 
     private static SimpleStringProperty text(String value) {

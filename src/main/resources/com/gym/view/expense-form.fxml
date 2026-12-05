@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.ExpenseFormController" spacing="8" prefWidth="420">
+    <GridPane hgap="10" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="-Infinity"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="%expenses.dateReq" labelFor="$datePicker" GridPane.rowIndex="0"/>
+        <DatePicker fx:id="datePicker" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="%expenses.categoryReq" labelFor="$categoryCombo" GridPane.rowIndex="1"/>
+        <ComboBox fx:id="categoryCombo" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="%payment.amountReq" labelFor="$amountField" GridPane.rowIndex="2"/>
+        <TextField fx:id="amountField" promptText="%plans.priceHint" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+        <Label text="%field.notes" labelFor="$noteArea" GridPane.rowIndex="3"/>
+        <TextArea fx:id="noteArea" prefRowCount="2" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+    </GridPane>
+    <!-- fixed room for up to 3 lines: a dialog does not grow by itself when an error appears -->
+    <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" minHeight="54" prefHeight="54" maxWidth="Infinity" alignment="TOP_LEFT"/>
+</VBox>
