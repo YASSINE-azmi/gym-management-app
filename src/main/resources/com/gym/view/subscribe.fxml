@@ -26,11 +26,17 @@
     <Label text="%field.endsOn" GridPane.rowIndex="3"/>
     <Label fx:id="endLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-    <Label text="%subscribe.paidNow" labelFor="$amountField" GridPane.rowIndex="4"/>
-    <TextField fx:id="amountField" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+    <Label text="%subscribe.discount" labelFor="$discountField" GridPane.rowIndex="4"/>
+    <TextField fx:id="discountField" promptText="%subscribe.discountHint" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-    <Label text="%field.method" labelFor="$methodCombo" GridPane.rowIndex="5"/>
-    <ComboBox fx:id="methodCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+    <Label text="%subscribe.finalPrice" GridPane.rowIndex="5"/>
+    <Label fx:id="finalLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+    <Label text="%subscribe.paidNow" labelFor="$amountField" GridPane.rowIndex="6"/>
+    <TextField fx:id="amountField" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+    <Label text="%field.method" labelFor="$methodCombo" GridPane.rowIndex="7"/>
+    <ComboBox fx:id="methodCombo" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 </GridPane>
     <!-- fixed room for up to 3 lines: a dialog does not grow by itself when an error appears -->
     <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" minHeight="54" prefHeight="54" maxWidth="Infinity" alignment="TOP_LEFT"/>

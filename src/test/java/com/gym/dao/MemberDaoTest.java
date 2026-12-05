@@ -79,6 +79,19 @@ class MemberDaoTest {
     }
 
     @Test
+    void discountedSubscriptionOwesTheFinalPrice() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        // plan price 250, 20% off: owes 200, pays 120 now
+        subscriptions.create(new Subscription(null, id, planId, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30), 200, 50), 120, "CASH");
+
+        var sub = subscriptions.findByMember(id).get(0);
+        assertEquals(200, sub.price());
+        assertEquals(50, sub.discount());
+        assertEquals(80, sub.remaining());
+        assertEquals(80, members.findOverview().get(0).balanceDue());
+    }
+
+    @Test
     void zeroFirstPaymentSavesNoPaymentRow() throws Exception {
         int id = members.insert(member("Omar", "Bennani", "0633333333"));
         subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 0, "CASH");

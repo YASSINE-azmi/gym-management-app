@@ -25,13 +25,14 @@ public class SubscriptionDao {
             try {
                 int id;
                 try (PreparedStatement ps = c.prepareStatement(
-                        "INSERT INTO subscription(member_id, plan_id, start_date, end_date, price) VALUES (?, ?, ?, ?, ?)",
+                        "INSERT INTO subscription(member_id, plan_id, start_date, end_date, price, discount) VALUES (?, ?, ?, ?, ?, ?)",
                         PreparedStatement.RETURN_GENERATED_KEYS)) {
                     ps.setInt(1, s.memberId());
                     ps.setInt(2, s.planId());
                     ps.setString(3, s.startDate().toString());
                     ps.setString(4, s.endDate().toString());
                     ps.setDouble(5, s.price());
+                    ps.setDouble(6, s.discount());
                     ps.executeUpdate();
                     try (ResultSet keys = ps.getGeneratedKeys()) {
                         keys.next();
@@ -52,7 +53,7 @@ public class SubscriptionDao {
 
     /** All subscriptions of one member with the amount paid on each, newest first. */
     public List<SubscriptionSummary> findByMember(int memberId) throws SQLException {
-        String sql = "SELECT s.id, p.name, s.start_date, s.end_date, s.price,"
+        String sql = "SELECT s.id, p.name, s.start_date, s.end_date, s.price, s.discount,"
                 + " COALESCE((SELECT SUM(amount) FROM payment WHERE subscription_id = s.id), 0) AS paid"
                 + " FROM subscription s JOIN plan p ON p.id = s.plan_id"
                 + " WHERE s.member_id = ? ORDER BY s.start_date DESC, s.id DESC";
@@ -63,7 +64,7 @@ public class SubscriptionDao {
                 while (rs.next()) {
                     list.add(new SubscriptionSummary(rs.getInt("id"), rs.getString("name"),
                             MemberDao.date(rs.getString("start_date")), MemberDao.date(rs.getString("end_date")),
-                            rs.getDouble("price"), rs.getDouble("paid")));
+                            rs.getDouble("price"), rs.getDouble("discount"), rs.getDouble("paid")));
                 }
                 return list;
             }

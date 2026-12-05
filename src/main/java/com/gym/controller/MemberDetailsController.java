@@ -63,7 +63,9 @@ public class MemberDetailsController {
         subPlanColumn.setCellValueFactory(c -> text(c.getValue().planName()));
         subStartColumn.setCellValueFactory(c -> text(c.getValue().startDate()));
         subEndColumn.setCellValueFactory(c -> text(c.getValue().endDate()));
-        subPriceColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().price())));
+        subPriceColumn.setCellValueFactory(c -> text(c.getValue().discount() > 0
+                ? I18n.t("details.priceWithDiscount", Forms.money(c.getValue().price()), Forms.money(c.getValue().discount()))
+                : Forms.money(c.getValue().price())));
         subPaidColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().paid())));
         subRemainingColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().remaining())));
 

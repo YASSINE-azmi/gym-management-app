@@ -25,6 +25,8 @@ public class SubscribeController {
     @FXML private ComboBox<Plan> planCombo;
     @FXML private DatePicker startPicker;
     @FXML private Label endLabel;
+    @FXML private TextField discountField;
+    @FXML private Label finalLabel;
     @FXML private TextField amountField;
     @FXML private ComboBox<String> methodCombo;
     @FXML private Label errorLabel;
@@ -59,9 +61,10 @@ public class SubscribeController {
         methodCombo.setValue("CASH");
 
         planCombo.valueProperty().addListener((obs, old, plan) -> {
-            amountField.setText(plan == null ? "" : Forms.money(plan.price()).replace(',', '.'));
+            updatePrice();
             updateEnd();
         });
+        discountField.textProperty().addListener((obs, old, text) -> updatePrice());
         startPicker.valueProperty().addListener((obs, old, d) -> updateEnd());
     }
 
@@ -88,11 +91,16 @@ public class SubscribeController {
         if (plan == null) {
             return error(I18n.t("subscribe.choosePlan"));
         }
+        Double discount = SubscriptionRules.discount(discountField.getText(), plan.price());
+        if (discount == null) {
+            return error(I18n.t("subscribe.discountInvalid", Forms.money(plan.price())));
+        }
+        double finalPrice = SubscriptionRules.finalPrice(plan.price(), discount);
         if (start == null) {
             return error(I18n.t("subscribe.startRequired"));
         }
-        if (amount == null || amount < 0 || amount > plan.price()) {
-            return error(I18n.t("subscribe.paidInvalid", Forms.money(plan.price())));
+        if (amount == null || amount < 0 || amount > finalPrice + 0.001) {
+            return error(I18n.t("subscribe.paidInvalid", Forms.money(finalPrice)));
         }
         if (latestEnd != null && !start.isAfter(latestEnd)
                 && !Dialogs.confirm(I18n.t("subscribe.overlapConfirm", latestEnd, start))) {
@@ -100,11 +108,31 @@ public class SubscribeController {
         }
         try {
             subscriptionDao.create(new Subscription(null, memberId, plan.id(), start,
-                    SubscriptionRules.endDate(start, plan.durationDays()), plan.price()), amount, methodCombo.getValue());
+                    SubscriptionRules.endDate(start, plan.durationDays()), finalPrice, discount), amount, methodCombo.getValue());
             return true;
         } catch (SQLException e) {
             return error(I18n.t("error.db", e.getMessage()));
         }
+    }
+
+    /** Shows the final price live and pre-fills "Paid now" with it. */
+    private void updatePrice() {
+        Plan plan = planCombo.getValue();
+        if (plan == null) {
+            finalLabel.setText("");
+            amountField.setText("");
+            return;
+        }
+        Double discount = SubscriptionRules.discount(discountField.getText(), plan.price());
+        if (discount == null) {
+            finalLabel.setText(I18n.t("subscribe.discountInvalidShort"));
+            return;
+        }
+        double finalPrice = SubscriptionRules.finalPrice(plan.price(), discount);
+        finalLabel.setText(discount > 0
+                ? I18n.t("subscribe.finalWithDiscount", Forms.money(finalPrice), Forms.money(plan.price()), Forms.money(discount))
+                : Forms.money(finalPrice));
+        amountField.setText(Forms.money(finalPrice).replace(',', '.'));
     }
 
     private void updateEnd() {
