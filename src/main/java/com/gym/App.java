@@ -3,6 +3,8 @@ package com.gym;
 import com.gym.dao.Database;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -11,9 +13,14 @@ import javafx.stage.Stage;
 
 public class App extends Application {
 
+    /** Fixed location so the app finds its data wherever it is started from: %APPDATA%\GymManagement\gym.db */
+    public static final Path DATA_FILE = Path.of(
+            System.getenv().getOrDefault("APPDATA", System.getProperty("user.home")), "GymManagement", "gym.db");
+
     @Override
     public void init() throws Exception {
-        Database.init("jdbc:sqlite:gym.db");
+        Files.createDirectories(DATA_FILE.getParent());
+        Database.init("jdbc:sqlite:" + DATA_FILE);
     }
 
     @Override

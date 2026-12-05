@@ -54,18 +54,35 @@ On first launch, create the admin password (at least 6 characters).
 
 ---
 
-## Data and backup
+## Build the Windows app (for the gym PC)
 
-- All data is stored in **`gym.db`** (SQLite), created in the folder the app is started from.
-  Always start the app from the project folder, otherwise it creates a new, empty `gym.db` elsewhere.
-- **Backup:** close the app and copy `gym.db` somewhere safe (USB key, cloud folder).
-  To restore, put the copy back in the project folder.
-- **Forgot the password?** There is no recovery. Back up `gym.db` first; deleting it resets the app
-  (new password) but also erases **all** gym data.
-- `gym.db` is listed in `.gitignore`, so member data is never pushed to GitHub.
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\package.ps1
+```
+
+This runs the tests, then creates:
+
+- `target\dist\GymManagement\GymManagement.exe`: the app, with its own Java inside
+- `target\dist\GymManagement-1.0.zip`: the same folder zipped (about 85 MB)
+
+On the gym PC: unzip anywhere (for example `C:\GymManagement`), then double-click `GymManagement.exe`.
+Nothing else needs to be installed. Create a desktop shortcut to the exe for convenience.
 
 ---
 
+## Data and backup
+
+- All data is stored in one SQLite file: **`%APPDATA%\GymManagement\gym.db`**
+  (for example `C:\Users\<you>\AppData\Roaming\GymManagement\gym.db`).
+  The exact path is shown on the **Settings** screen.
+- Updating the app (replacing the app folder) keeps the data, because the data is not inside the app folder.
+- **Backup:** close the app and copy `gym.db` somewhere safe (USB key, cloud folder).
+  To restore, close the app and put the copy back in that folder.
+- **Forgot the password?** There is no recovery. Back up `gym.db` first; deleting it resets the app
+  (new password) but also erases **all** gym data.
+- Member data is never pushed to GitHub (`gym.db` is in `.gitignore` and lives outside the project).
+
+---
 ## Project structure
 
 ```

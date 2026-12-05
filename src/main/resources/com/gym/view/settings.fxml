@@ -22,4 +22,11 @@
         <Label fx:id="messageLabel" wrapText="true"/>
         <Button text="Change password" defaultButton="true" onAction="#onChangePassword"/>
     </VBox>
+
+    <VBox spacing="6">
+        <padding><Insets top="16"/></padding>
+        <Label text="Data file" style="-fx-font-weight: bold;"/>
+        <Label fx:id="dataFileLabel" wrapText="true"/>
+        <Label text="Backup: close the app and copy this file somewhere safe (USB key, cloud folder)." wrapText="true"/>
+    </VBox>
 </VBox>
