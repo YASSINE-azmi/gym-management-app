@@ -12,11 +12,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Stream;
 import javafx.application.Application;
 import javafx.application.HostServices;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -51,6 +54,13 @@ public class App extends Application {
 
     private static HostServices hostServices;
 
+    /** The dumbbell logo in several sizes; Windows picks the best one for the title bar, taskbar and Alt+Tab. */
+    public static List<Image> icons() {
+        return Stream.of(16, 32, 48, 64, 256)
+                .map(size -> new Image(App.class.getResource("icons/logo-" + size + ".png").toExternalForm()))
+                .toList();
+    }
+
     /** Opens a web address (e.g. a wa.me WhatsApp link) in the default browser / app. */
     public static void openLink(String url) {
         hostServices.showDocument(url);
@@ -62,6 +72,7 @@ public class App extends Application {
         Scene scene = new Scene(load("login"), 1000, 650);
         Theme.apply(scene);
         stage.setTitle(I18n.t("app.title"));
+        stage.getIcons().setAll(icons());
         stage.setScene(scene);
         stage.show();
     }

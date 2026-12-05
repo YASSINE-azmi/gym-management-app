@@ -43,6 +43,7 @@ Invoke-Step 'Create Java runtime (jlink)' {
 
 Invoke-Step 'Create app (jpackage)' {
     & $jpackage --type app-image --name GymManagement --app-version $version `
+        --icon src\main\resources\com\gym\icons\app.ico `
         --dest target\dist `
         --runtime-image target\runtime `
         --module-path target\appmods `

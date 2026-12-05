@@ -11,6 +11,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
+import javafx.stage.Stage;
 import javafx.stage.Window;
 
 public final class Dialogs {
@@ -51,6 +52,7 @@ public final class Dialogs {
         alert.setHeaderText(null);
         alert.setTitle(I18n.t("app.title"));
         alert.getDialogPane().getStylesheets().setAll(Theme.stylesheets());
+        ((Stage) alert.getDialogPane().getScene().getWindow()).getIcons().setAll(App.icons()); // no owner window to inherit it from
         return alert.showAndWait().orElse(null) == yes;
     }
 
@@ -59,6 +61,7 @@ public final class Dialogs {
         alert.setHeaderText(null);
         alert.setTitle(I18n.t("app.title"));
         alert.getDialogPane().getStylesheets().setAll(Theme.stylesheets());
+        ((Stage) alert.getDialogPane().getScene().getWindow()).getIcons().setAll(App.icons()); // no owner window to inherit it from
         alert.showAndWait();
     }
 
