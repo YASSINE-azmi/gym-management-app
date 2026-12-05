@@ -7,6 +7,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,7 +18,7 @@ public class MemberDao {
 
     /** All members with their latest subscription and total balance due, sorted by name. */
     public List<MemberOverview> findOverview() throws SQLException {
-        String sql = "SELECT " + COLUMNS + ", p.name AS plan_name, s.end_date, "
+        String sql = "SELECT " + COLUMNS + ", m.last_reminded_at, p.name AS plan_name, s.end_date, "
                 + "ROUND(COALESCE((SELECT SUM(price) FROM subscription WHERE member_id = m.id), 0) "
                 + "  - COALESCE((SELECT SUM(pay.amount) FROM payment pay "
                 + "              JOIN subscription s2 ON s2.id = pay.subscription_id WHERE s2.member_id = m.id), 0), 2) "
@@ -33,9 +34,20 @@ public class MemberDao {
             List<MemberOverview> rows = new ArrayList<>();
             while (rs.next()) {
                 rows.add(new MemberOverview(readMember(rs), rs.getString("plan_name"),
-                        date(rs.getString("end_date")), rs.getDouble("balance_due")));
+                        date(rs.getString("end_date")), rs.getDouble("balance_due"),
+                        rs.getString("last_reminded_at") == null ? null : LocalDateTime.parse(rs.getString("last_reminded_at"))));
             }
             return rows;
+        }
+    }
+
+    /** Records that a reminder was just sent to the member, so the list can show "reminded 2 days ago". */
+    public void markReminded(int id, LocalDateTime at) throws SQLException {
+        try (Connection c = Database.connect();
+             PreparedStatement ps = c.prepareStatement("UPDATE member SET last_reminded_at = ? WHERE id = ?")) {
+            ps.setString(1, at.withNano(0).toString());
+            ps.setInt(2, id);
+            ps.executeUpdate();
         }
     }
 

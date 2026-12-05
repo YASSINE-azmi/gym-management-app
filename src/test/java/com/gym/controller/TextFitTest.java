@@ -46,7 +46,7 @@ class TextFitTest {
     private static final double SCREEN_H = 650;
 
     /** Screens shown in the main window, then dialogs shown at their own preferred size. */
-    private static final List<String> SCREENS = List.of("dashboard", "members", "checkin", "plans", "payments", "expenses", "settings");
+    private static final List<String> SCREENS = List.of("dashboard", "members", "checkin", "reminders", "plans", "payments", "expenses", "settings");
     private static final List<String> DIALOGS = List.of("member-form", "member-details", "subscribe", "payment", "plan-form", "expense-form");
 
     @TempDir

@@ -18,7 +18,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -57,6 +59,18 @@ class MemberDaoTest {
         assertNull(row.planName());
         assertNull(row.endDate());
         assertEquals(0, row.balanceDue());
+    }
+
+    @Test
+    void lastRemindedIsStoredPerMember() throws Exception {
+        int sara = members.insert(member("Sara", "Alami", "0611111111"));
+        int omar = members.insert(member("Omar", "Bennani", "0622222222"));
+        members.markReminded(sara, LocalDateTime.of(2026, 12, 5, 18, 30, 15, 999));
+
+        Map<Integer, LocalDateTime> reminded = new HashMap<>();
+        members.findOverview().forEach(r -> reminded.put(r.member().id(), r.lastRemindedAt()));
+        assertEquals(LocalDateTime.of(2026, 12, 5, 18, 30, 15), reminded.get(sara));
+        assertNull(reminded.get(omar));
     }
 
     @Test

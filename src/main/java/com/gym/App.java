@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import javafx.application.Application;
+import javafx.application.HostServices;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -30,8 +31,16 @@ public class App extends Application {
         Theme.set(settings.get("theme", Theme.LIGHT));
     }
 
+    private static HostServices hostServices;
+
+    /** Opens a web address (e.g. a wa.me WhatsApp link) in the default browser / app. */
+    public static void openLink(String url) {
+        hostServices.showDocument(url);
+    }
+
     @Override
     public void start(Stage stage) {
+        hostServices = getHostServices();
         Scene scene = new Scene(load("login"), 1000, 650);
         Theme.apply(scene);
         stage.setTitle(I18n.t("app.title"));

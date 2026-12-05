@@ -6,11 +6,13 @@ import com.gym.App;
 import com.gym.dao.AdminDao;
 import com.gym.dao.SettingDao;
 import com.gym.util.PasswordHasher;
+import com.gym.util.WhatsApp;
 import java.sql.SQLException;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
@@ -23,6 +25,8 @@ public class SettingsController {
     @FXML private Label dataFileLabel;
     @FXML private ComboBox<String> languageCombo;
     @FXML private ComboBox<String> themeCombo;
+    @FXML private TextField countryCodeField;
+    @FXML private Label countryCodeMessage;
 
     private final AdminDao adminDao = new AdminDao();
 
@@ -59,6 +63,30 @@ public class SettingsController {
         });
         themeCombo.setValue(Theme.current());
         themeCombo.valueProperty().addListener((obs, old, name) -> changeTheme(name));
+
+        try {
+            countryCodeField.setText(new SettingDao().get("country_code", WhatsApp.DEFAULT_COUNTRY_CODE));
+        } catch (SQLException e) {
+            show(I18n.t("error.db", e.getMessage()), true);
+        }
+        countryCodeField.textProperty().addListener((obs, old, code) -> changeCountryCode(code.trim()));
+    }
+
+    /** Saved as soon as it is valid, so there is no Save button to forget. */
+    private void changeCountryCode(String code) {
+        if (!code.matches("\\d{1,3}")) {
+            countryCodeMessage.setText(I18n.t("settings.countryCodeInvalid"));
+            Theme.mark(countryCodeMessage, true);
+            return;
+        }
+        try {
+            new SettingDao().set("country_code", code);
+            countryCodeMessage.setText(I18n.t("settings.countryCodeSaved"));
+            Theme.mark(countryCodeMessage, false);
+        } catch (SQLException e) {
+            countryCodeMessage.setText(I18n.t("error.db", e.getMessage()));
+            Theme.mark(countryCodeMessage, true);
+        }
     }
 
     private void changeTheme(String name) {

@@ -5,6 +5,7 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -21,6 +22,16 @@
         </Label>
         <ComboBox fx:id="themeCombo" prefWidth="140"/>
     </HBox>
+
+    <VBox spacing="6">
+        <padding><Insets top="16"/></padding>
+        <HBox spacing="10" alignment="CENTER_LEFT">
+            <Label text="%settings.countryCode" labelFor="$countryCodeField" style="-fx-font-weight: bold;"/>
+            <TextField fx:id="countryCodeField" prefWidth="70"/>
+            <Label fx:id="countryCodeMessage"/>
+        </HBox>
+        <Label text="%settings.countryCodeHint" wrapText="true" styleClass="muted-text"/>
+    </VBox>
 
     <VBox spacing="8" maxWidth="320">
         <padding><Insets top="16"/></padding>

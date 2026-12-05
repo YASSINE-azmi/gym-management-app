@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.RemindersController" spacing="12">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <Label text="%nav.reminders" styleClass="page-title"/>
+    <Label text="%reminders.hint" wrapText="true" styleClass="muted-text"/>
+
+    <FlowPane hgap="8" vgap="8">
+        <Button fx:id="sendButton" text="%reminders.send" defaultButton="true" onAction="#onSend"/>
+    </FlowPane>
+
+    <Label fx:id="messageLabel" wrapText="true"/>
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="%reminders.none"/></placeholder>
+        <columns>
+            <TableColumn fx:id="nameColumn" text="%field.member" prefWidth="180"/>
+            <TableColumn fx:id="phoneColumn" text="%field.phone" prefWidth="120"/>
+            <TableColumn fx:id="whyColumn" text="%reminders.why" prefWidth="270"/>
+            <TableColumn fx:id="lastColumn" text="%reminders.lastCol" prefWidth="130"/>
+        </columns>
+    </TableView>
+</VBox>

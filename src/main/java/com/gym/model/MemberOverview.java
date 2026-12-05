@@ -2,9 +2,19 @@ package com.gym.model;
 
 import com.gym.util.MemberCode;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
-/** One row of the members table: the member, their latest subscription (may be null) and what they still owe. */
-public record MemberOverview(Member member, String planName, LocalDate endDate, double balanceDue) {
+/**
+ * One row of the members table: the member, their latest subscription (may be null), what they still owe,
+ * and when they were last sent a reminder (null = never).
+ */
+public record MemberOverview(Member member, String planName, LocalDate endDate, double balanceDue,
+                             LocalDateTime lastRemindedAt) {
+
+    /** Never reminded. */
+    public MemberOverview(Member member, String planName, LocalDate endDate, double balanceDue) {
+        this(member, planName, endDate, balanceDue, null);
+    }
 
     /**
      * Search match. A full member code (typed or scanned, e.g. M000123) matches only that member;
