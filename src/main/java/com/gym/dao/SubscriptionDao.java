@@ -2,12 +2,15 @@ package com.gym.dao;
 
 import com.gym.model.Payment;
 import com.gym.model.Subscription;
+import com.gym.model.SubscriptionSummary;
 import com.gym.model.UnpaidSubscription;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class SubscriptionDao {
@@ -43,6 +46,26 @@ public class SubscriptionDao {
             } catch (SQLException e) {
                 c.rollback();
                 throw e;
+            }
+        }
+    }
+
+    /** All subscriptions of one member with the amount paid on each, newest first. */
+    public List<SubscriptionSummary> findByMember(int memberId) throws SQLException {
+        String sql = "SELECT s.id, p.name, s.start_date, s.end_date, s.price,"
+                + " COALESCE((SELECT SUM(amount) FROM payment WHERE subscription_id = s.id), 0) AS paid"
+                + " FROM subscription s JOIN plan p ON p.id = s.plan_id"
+                + " WHERE s.member_id = ? ORDER BY s.start_date DESC, s.id DESC";
+        try (Connection c = Database.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setInt(1, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<SubscriptionSummary> list = new ArrayList<>();
+                while (rs.next()) {
+                    list.add(new SubscriptionSummary(rs.getInt("id"), rs.getString("name"),
+                            MemberDao.date(rs.getString("start_date")), MemberDao.date(rs.getString("end_date")),
+                            rs.getDouble("price"), rs.getDouble("paid")));
+                }
+                return list;
             }
         }
     }

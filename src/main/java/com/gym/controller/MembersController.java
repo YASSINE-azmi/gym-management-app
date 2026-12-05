@@ -26,6 +26,7 @@ import javafx.stage.Window;
 public class MembersController {
 
     @FXML private TextField searchField;
+    @FXML private Button detailsButton;
     @FXML private Button editButton;
     @FXML private Button deleteButton;
     @FXML private Button subscribeButton;
@@ -54,24 +55,19 @@ public class MembersController {
         dueColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().balanceDue())));
 
         // shortcut: search filters in memory, fine for a few thousand members; move to SQL LIKE if it gets slow
-        searchField.textProperty().addListener((obs, old, query) -> {
-            String q = query.trim().toLowerCase();
-            rows.setPredicate(r -> q.isEmpty()
-                    || r.member().fullName().toLowerCase().contains(q)
-                    || (r.member().lastName() + " " + r.member().firstName()).toLowerCase().contains(q)
-                    || r.member().phone().contains(q));
-        });
+        searchField.textProperty().addListener((obs, old, query) -> rows.setPredicate(r -> r.matches(query)));
         table.setItems(rows);
         table.setRowFactory(tv -> {
             TableRow<MemberOverview> row = new TableRow<>();
             row.setOnMouseClicked(e -> {
                 if (e.getClickCount() == 2 && !row.isEmpty()) {
-                    onEdit();
+                    onDetails();
                 }
             });
             return row;
         });
         var noSelection = table.getSelectionModel().selectedItemProperty().isNull();
+        detailsButton.disableProperty().bind(noSelection);
         editButton.disableProperty().bind(noSelection);
         deleteButton.disableProperty().bind(noSelection);
         subscribeButton.disableProperty().bind(noSelection);
@@ -84,6 +80,14 @@ public class MembersController {
         if (Dialogs.<MemberFormController>show(window(), "Add member", "member-form", f -> f.setMember(null),
                 MemberFormController::save)) {
             reload();
+        }
+    }
+
+    @FXML
+    private void onDetails() {
+        MemberOverview selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            Dialogs.<MemberDetailsController>view(window(), "Member details", "member-details", d -> d.setMember(selected));
         }
     }
 

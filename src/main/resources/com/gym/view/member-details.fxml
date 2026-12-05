@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.MemberDetailsController"
+      spacing="12" prefWidth="720" prefHeight="520">
+    <Label fx:id="nameLabel" styleClass="page-title"/>
+
+    <GridPane hgap="10" vgap="6">
+        <columnConstraints>
+            <ColumnConstraints minWidth="-Infinity"/>
+            <ColumnConstraints prefWidth="230"/>
+            <ColumnConstraints minWidth="-Infinity"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="Phone" GridPane.rowIndex="0"/>
+        <Label fx:id="phoneLabel" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+        <Label text="Status" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+        <Label fx:id="statusLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+        <Label text="Email" GridPane.rowIndex="1"/>
+        <Label fx:id="emailLabel" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+        <Label text="Balance due" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+        <Label fx:id="balanceLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+        <Label text="Birth date" GridPane.rowIndex="2"/>
+        <Label fx:id="birthLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+        <Label text="Joined" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+        <Label fx:id="joinLabel" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+
+        <Label text="Gender" GridPane.rowIndex="3"/>
+        <Label fx:id="genderLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+        <Label text="Notes" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+        <Label fx:id="notesLabel" wrapText="true" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
+    </GridPane>
+
+    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+
+    <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+        <Tab fx:id="subscriptionsTab" text="Subscriptions">
+            <TableView fx:id="subscriptionsTable">
+                <placeholder><Label text="No subscriptions yet."/></placeholder>
+                <columns>
+                    <TableColumn fx:id="subPlanColumn" text="Plan" prefWidth="140"/>
+                    <TableColumn fx:id="subStartColumn" text="Start" prefWidth="100"/>
+                    <TableColumn fx:id="subEndColumn" text="Ends on" prefWidth="100"/>
+                    <TableColumn fx:id="subPriceColumn" text="Price" prefWidth="90"/>
+                    <TableColumn fx:id="subPaidColumn" text="Paid" prefWidth="90"/>
+                    <TableColumn fx:id="subRemainingColumn" text="Remaining" prefWidth="90"/>
+                </columns>
+            </TableView>
+        </Tab>
+        <Tab fx:id="paymentsTab" text="Payments">
+            <TableView fx:id="paymentsTable">
+                <placeholder><Label text="No payments yet."/></placeholder>
+                <columns>
+                    <TableColumn fx:id="payDateColumn" text="Date" prefWidth="140"/>
+                    <TableColumn fx:id="payAmountColumn" text="Amount" prefWidth="90"/>
+                    <TableColumn fx:id="payMethodColumn" text="Method" prefWidth="80"/>
+                    <TableColumn fx:id="payPlanColumn" text="For plan" prefWidth="140"/>
+                </columns>
+            </TableView>
+        </Tab>
+        <Tab fx:id="visitsTab" text="Visits">
+            <TableView fx:id="visitsTable">
+                <placeholder><Label text="No visits yet."/></placeholder>
+                <columns>
+                    <TableColumn fx:id="visitDateColumn" text="Checked in at" prefWidth="160"/>
+                </columns>
+            </TableView>
+        </Tab>
+    </TabPane>
+</VBox>

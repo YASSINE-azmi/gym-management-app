@@ -19,6 +19,7 @@
         <TextField fx:id="searchField" promptText="Search by name or phone" accessibleText="Search members" prefWidth="260"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button text="Add" onAction="#onAdd"/>
+        <Button fx:id="detailsButton" text="Details" onAction="#onDetails"/>
         <Button fx:id="editButton" text="Edit" onAction="#onEdit"/>
         <Button fx:id="deleteButton" text="Delete" onAction="#onDelete"/>
         <Button fx:id="subscribeButton" text="Subscribe / Renew" onAction="#onSubscribe"/>

@@ -7,7 +7,6 @@ import java.util.function.Consumer;
 import java.util.function.Predicate;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
@@ -25,27 +24,23 @@ public final class Dialogs {
      */
     public static <C> boolean show(Window owner, String title, String view, Consumer<C> setup, Predicate<C> onOk) {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + view + ".fxml"));
-        Parent content;
-        try {
-            content = loader.load();
-        } catch (IOException e) {
-            throw new UncheckedIOException("Cannot load view " + view, e);
-        }
+        Dialog<ButtonType> dialog = build(owner, title, loader, ButtonType.OK, ButtonType.CANCEL);
         C controller = loader.getController();
         setup.accept(controller);
-
-        Dialog<ButtonType> dialog = new Dialog<>();
-        dialog.initOwner(owner);
-        dialog.setTitle(title);
-        dialog.getDialogPane().setContent(content);
-        dialog.getDialogPane().getButtonTypes().addAll(ButtonType.OK, ButtonType.CANCEL);
-        dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
         dialog.getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
             if (!onOk.test(controller)) {
                 e.consume(); // keep the dialog open so the user can fix the error
             }
         });
         return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+    }
+
+    /** Shows view/&lt;view&gt;.fxml read-only, with a single Close button. */
+    public static <C> void view(Window owner, String title, String view, Consumer<C> setup) {
+        FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + view + ".fxml"));
+        Dialog<ButtonType> dialog = build(owner, title, loader, ButtonType.CLOSE);
+        setup.accept(loader.getController());
+        dialog.showAndWait();
     }
 
     public static boolean confirm(String message) {
@@ -58,5 +53,20 @@ public final class Dialogs {
         Alert alert = new Alert(Alert.AlertType.INFORMATION, message);
         alert.setHeaderText(null);
         alert.showAndWait();
+    }
+
+    private static Dialog<ButtonType> build(Window owner, String title, FXMLLoader loader, ButtonType... buttons) {
+        Dialog<ButtonType> dialog = new Dialog<>();
+        try {
+            dialog.getDialogPane().setContent(loader.load());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot load " + loader.getLocation(), e);
+        }
+        dialog.initOwner(owner);
+        dialog.setTitle(title);
+        dialog.setResizable(true);
+        dialog.getDialogPane().getButtonTypes().addAll(buttons);
+        dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+        return dialog;
     }
 }

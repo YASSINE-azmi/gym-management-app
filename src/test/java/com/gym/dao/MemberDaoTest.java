@@ -114,6 +114,29 @@ class MemberDaoTest {
     }
 
     @Test
+    void historyListsSubscriptionsAndPaymentsNewestFirst() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        int other = members.insert(member("Sara", "Alami", "0644444444"));
+        subscriptions.create(sub(id, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)), 250, "CASH");
+        int dec = subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 100, "CARD");
+        payments.insert(new Payment(null, dec, 50, LocalDateTime.of(2027, 1, 1, 9, 0), "CASH"));
+        subscriptions.create(sub(other, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 250, "CASH");
+
+        var subs = subscriptions.findByMember(id);
+        assertEquals(2, subs.size());
+        assertEquals(dec, subs.get(0).id());
+        assertEquals(150, subs.get(0).paid());
+        assertEquals(100, subs.get(0).remaining());
+        assertEquals(0, subs.get(1).remaining());
+
+        var pays = payments.findByMember(id);
+        assertEquals(3, pays.size()); // the other member's payment is not included
+        assertEquals(50, pays.get(0).amount());
+        assertEquals("Omar Bennani", pays.get(0).memberName());
+        assertEquals("Monthly", pays.get(0).planName());
+    }
+
+    @Test
     void deleteCascadesToSubscriptionsPaymentsAndVisits() throws Exception {
         int id = members.insert(member("Omar", "Bennani", "0633333333"));
         subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 250, "CASH");

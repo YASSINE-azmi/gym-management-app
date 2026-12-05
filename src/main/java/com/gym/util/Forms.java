@@ -1,6 +1,8 @@
 package com.gym.util;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import javafx.scene.control.DatePicker;
 
@@ -22,6 +24,12 @@ public final class Forms {
 
     public static String money(double amount) {
         return "%.2f".formatted(amount);
+    }
+
+    private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
+    public static String dateTime(LocalDateTime value) {
+        return DATE_TIME.format(value);
     }
 
     /**

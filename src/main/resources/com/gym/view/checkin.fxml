@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.CheckInController" spacing="12">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <Label text="Check-in" styleClass="page-title"/>
+
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <TextField fx:id="searchField" promptText="Search by name or phone, then press Enter"
+                       accessibleText="Search member to check in"/>
+            <ListView fx:id="memberList" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="No matching members."/></placeholder>
+            </ListView>
+            <Label fx:id="messageLabel" wrapText="true"/>
+            <Button fx:id="checkInButton" text="Check in" defaultButton="true" maxWidth="Infinity" onAction="#onCheckIn"/>
+        </VBox>
+
+        <VBox spacing="8" prefWidth="330">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="Show day" labelFor="$dayPicker"/>
+                <DatePicker fx:id="dayPicker" prefWidth="150"/>
+            </HBox>
+            <Label fx:id="todayLabel" style="-fx-font-weight: bold;"/>
+            <TableView fx:id="todayTable" VBox.vgrow="ALWAYS">
+                <placeholder><Label text="No check-ins on this day."/></placeholder>
+                <columns>
+                    <TableColumn fx:id="timeColumn" text="Date &amp; time" prefWidth="130"/>
+                    <TableColumn fx:id="nameColumn" text="Member" prefWidth="180"/>
+                </columns>
+            </TableView>
+        </VBox>
+    </HBox>
+</VBox>

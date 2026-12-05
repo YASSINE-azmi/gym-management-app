@@ -1,0 +1,110 @@
+package com.gym.controller;
+
+import com.gym.dao.AttendanceDao;
+import com.gym.dao.PaymentDao;
+import com.gym.dao.SubscriptionDao;
+import com.gym.model.Attendance;
+import com.gym.model.Member;
+import com.gym.model.MemberOverview;
+import com.gym.model.PaymentDetails;
+import com.gym.model.SubscriptionSummary;
+import com.gym.util.Forms;
+import com.gym.util.SubscriptionRules;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.List;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+
+/** Read-only view of one member: info, subscriptions, payments and visits. */
+public class MemberDetailsController {
+
+    @FXML private Label nameLabel;
+    @FXML private Label phoneLabel;
+    @FXML private Label emailLabel;
+    @FXML private Label birthLabel;
+    @FXML private Label genderLabel;
+    @FXML private Label statusLabel;
+    @FXML private Label balanceLabel;
+    @FXML private Label joinLabel;
+    @FXML private Label notesLabel;
+    @FXML private Label errorLabel;
+
+    @FXML private Tab subscriptionsTab;
+    @FXML private Tab paymentsTab;
+    @FXML private Tab visitsTab;
+
+    @FXML private TableView<SubscriptionSummary> subscriptionsTable;
+    @FXML private TableColumn<SubscriptionSummary, String> subPlanColumn;
+    @FXML private TableColumn<SubscriptionSummary, String> subStartColumn;
+    @FXML private TableColumn<SubscriptionSummary, String> subEndColumn;
+    @FXML private TableColumn<SubscriptionSummary, String> subPriceColumn;
+    @FXML private TableColumn<SubscriptionSummary, String> subPaidColumn;
+    @FXML private TableColumn<SubscriptionSummary, String> subRemainingColumn;
+
+    @FXML private TableView<PaymentDetails> paymentsTable;
+    @FXML private TableColumn<PaymentDetails, String> payDateColumn;
+    @FXML private TableColumn<PaymentDetails, String> payAmountColumn;
+    @FXML private TableColumn<PaymentDetails, String> payMethodColumn;
+    @FXML private TableColumn<PaymentDetails, String> payPlanColumn;
+
+    @FXML private TableView<Attendance> visitsTable;
+    @FXML private TableColumn<Attendance, String> visitDateColumn;
+
+    @FXML
+    private void initialize() {
+        subPlanColumn.setCellValueFactory(c -> text(c.getValue().planName()));
+        subStartColumn.setCellValueFactory(c -> text(c.getValue().startDate()));
+        subEndColumn.setCellValueFactory(c -> text(c.getValue().endDate()));
+        subPriceColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().price())));
+        subPaidColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().paid())));
+        subRemainingColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().remaining())));
+
+        payDateColumn.setCellValueFactory(c -> text(Forms.dateTime(c.getValue().paidAt())));
+        payAmountColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().amount())));
+        payMethodColumn.setCellValueFactory(c -> text(c.getValue().method()));
+        payPlanColumn.setCellValueFactory(c -> text(c.getValue().planName()));
+
+        visitDateColumn.setCellValueFactory(c -> text(Forms.dateTime(c.getValue().checkedInAt())));
+    }
+
+    public void setMember(MemberOverview overview) {
+        Member m = overview.member();
+        nameLabel.setText(m.fullName());
+        phoneLabel.setText(m.phone());
+        emailLabel.setText(orDash(m.email()));
+        birthLabel.setText(orDash(m.birthDate()));
+        genderLabel.setText(orDash(m.gender()));
+        joinLabel.setText(m.joinDate().toString());
+        notesLabel.setText(orDash(m.notes()));
+        statusLabel.setText(SubscriptionRules.status(overview.endDate(), LocalDate.now()).toString());
+        balanceLabel.setText(Forms.money(overview.balanceDue()));
+
+        try {
+            List<SubscriptionSummary> subs = new SubscriptionDao().findByMember(m.id());
+            List<PaymentDetails> payments = new PaymentDao().findByMember(m.id());
+            List<Attendance> visits = new AttendanceDao().findByMember(m.id());
+            subscriptionsTable.setItems(FXCollections.observableArrayList(subs));
+            paymentsTable.setItems(FXCollections.observableArrayList(payments));
+            visitsTable.setItems(FXCollections.observableArrayList(visits));
+            subscriptionsTab.setText("Subscriptions (" + subs.size() + ")");
+            paymentsTab.setText("Payments (" + payments.size() + ")");
+            visitsTab.setText("Visits (" + visits.size() + ")");
+        } catch (SQLException e) {
+            errorLabel.setText("Database error: " + e.getMessage());
+        }
+    }
+
+    private static String orDash(Object value) {
+        return value == null ? "-" : value.toString();
+    }
+
+    private static SimpleStringProperty text(Object value) {
+        return new SimpleStringProperty(value == null ? "" : value.toString());
+    }
+}
