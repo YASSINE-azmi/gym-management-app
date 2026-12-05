@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.App;
 import com.gym.dao.AdminDao;
 import com.gym.util.PasswordHasher;
 import java.sql.SQLException;
@@ -13,8 +14,14 @@ public class SettingsController {
     @FXML private PasswordField newField;
     @FXML private PasswordField confirmField;
     @FXML private Label messageLabel;
+    @FXML private Label dataFileLabel;
 
     private final AdminDao adminDao = new AdminDao();
+
+    @FXML
+    private void initialize() {
+        dataFileLabel.setText(App.DATA_FILE.toString());
+    }
 
     @FXML
     private void onChangePassword() {

@@ -135,7 +135,7 @@ gym-management-app/
 
 ## 5. Database
 
-File: `gym.db`, created next to the app on first launch. Schema in `src/main/resources/com/gym/schema.sql`.
+File: `%APPDATA%\GymManagement\gym.db` (path in `App.DATA_FILE`), created on first launch, so the app finds its data wherever it is started from. Schema in `src/main/resources/com/gym/schema.sql`.
 Dates are stored as ISO text (`YYYY-MM-DD`, `YYYY-MM-DDTHH:MM:SS`), which SQLite compares and sorts correctly.
 
 ```sql
@@ -282,7 +282,7 @@ These rules are pure functions (dates in, result out), so they are unit-tested.
 - Input validated in controllers before saving (required fields, phone format, positive amounts, valid dates).
 - Delete actions ask for confirmation; deleting a member also deletes their subscriptions, payments and visits (cascade) — the confirm dialog says so.
 - Multi-step saves (subscription + payment) run inside a transaction.
-- **Backup** = copy `gym.db`. Settings screen can offer "Backup database" (file copy) as a small extra if time allows.
+- **Backup** = copy `gym.db` (its path is shown on the Settings screen).
 
 ---
 
@@ -301,7 +301,7 @@ Key `pom.xml` parts:
 - `org.openjfx:javafx-maven-plugin` with `mainClass = com.gym/com.gym.App`
 - `maven-compiler-plugin` with `release 25`
 
-Optional final step: `jpackage` to produce a Windows installer (`.exe`/`.msi`) that bundles Java, so the gym PC needs nothing installed.
+`scripts\package.ps1` builds a self-contained app with `jlink` (Java + JavaFX runtime) and `jpackage` (`GymManagement.exe` + zip), so the gym PC needs nothing installed. A setup `.exe`/`.msi` would additionally need the WiX Toolset.
 
 ---
 
