@@ -9,11 +9,14 @@ import com.gym.model.MemberOverview;
 import com.gym.model.MemberStatus;
 import com.gym.util.Dialogs;
 import com.gym.util.Forms;
+import com.gym.util.MemberCode;
 import com.gym.util.SubscriptionRules;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Optional;
 import javafx.application.Platform;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -29,6 +32,8 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 
 public class CheckInController {
+
+    private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm");
 
     @FXML private TextField searchField;
     @FXML private ListView<MemberOverview> memberList;
@@ -57,7 +62,8 @@ public class CheckInController {
             @Override
             protected void updateItem(MemberOverview r, boolean empty) {
                 super.updateItem(r, empty);
-                setText(empty || r == null ? null : r.member().lastName() + " " + r.member().firstName()
+                setText(empty || r == null ? null : MemberCode.of(r.member().id()) + "   "
+                        + r.member().lastName() + " " + r.member().firstName()
                         + "   " + r.member().phone() + "   " + status(r));
             }
         });
@@ -93,6 +99,14 @@ public class CheckInController {
             return;
         }
         try {
+            // a second scan the same day is usually a double scan: ask instead of counting two visits
+            Optional<LocalDateTime> already = attendanceDao.lastOn(selected.member().id(), LocalDate.now());
+            if (already.isPresent()
+                    && !Dialogs.confirm(I18n.t("checkin.alreadyIn", name, HOUR.format(already.get())))) {
+                searchField.clear();
+                searchField.requestFocus();
+                return;
+            }
             attendanceDao.checkIn(selected.member().id(), LocalDateTime.now());
         } catch (SQLException e) {
             showMessage(I18n.t("error.db", e.getMessage()), true);

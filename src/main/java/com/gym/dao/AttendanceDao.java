@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class AttendanceDao {
 
@@ -36,6 +37,16 @@ public class AttendanceDao {
             ps.setString(1, day.toString());
             ps.setString(2, day.plusDays(1).toString());
         });
+    }
+
+    /** The member's latest check-in on {@code day}, if any (to warn before checking them in twice). */
+    public Optional<LocalDateTime> lastOn(int memberId, LocalDate day) throws SQLException {
+        return query(SELECT + "WHERE a.member_id = ? AND a.checked_in_at >= ? AND a.checked_in_at < ?"
+                + " ORDER BY a.checked_in_at DESC LIMIT 1", ps -> {
+                    ps.setInt(1, memberId);
+                    ps.setString(2, day.toString());
+                    ps.setString(3, day.plusDays(1).toString());
+                }).stream().findFirst().map(Attendance::checkedInAt);
     }
 
     private interface Binder {

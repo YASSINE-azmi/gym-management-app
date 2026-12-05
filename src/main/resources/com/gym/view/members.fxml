@@ -24,6 +24,7 @@
         <Button fx:id="deleteButton" text="%action.delete" onAction="#onDelete"/>
         <Button fx:id="subscribeButton" text="%members.subscribe" onAction="#onSubscribe"/>
         <Button fx:id="payButton" text="%members.addPayment" onAction="#onPay"/>
+        <Button fx:id="cardButton" text="%members.printCard" onAction="#onPrintCard"/>
         <Button text="%members.export" onAction="#onExport"/>
     </FlowPane>
 
@@ -32,9 +33,10 @@
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
         <placeholder><Label text="%members.none"/></placeholder>
         <columns>
-            <TableColumn fx:id="nameColumn" text="%field.name" prefWidth="200"/>
-            <TableColumn fx:id="phoneColumn" text="%field.phone" prefWidth="120"/>
-            <TableColumn fx:id="planColumn" text="%field.plan" prefWidth="120"/>
+            <TableColumn fx:id="codeColumn" text="%field.code" prefWidth="80"/>
+            <TableColumn fx:id="nameColumn" text="%field.name" prefWidth="180"/>
+            <TableColumn fx:id="phoneColumn" text="%field.phone" prefWidth="110"/>
+            <TableColumn fx:id="planColumn" text="%field.plan" prefWidth="110"/>
             <TableColumn fx:id="endColumn" text="%field.endsOn" prefWidth="100"/>
             <TableColumn fx:id="statusColumn" text="%field.status" prefWidth="120"/>
             <TableColumn fx:id="dueColumn" text="%field.balanceDue" prefWidth="100"/>

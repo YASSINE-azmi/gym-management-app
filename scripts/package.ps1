@@ -25,11 +25,13 @@ Remove-Item -Force target\gym-management-app-*.jar -ErrorAction SilentlyContinue
 Invoke-Step 'Build and test' { .\mvnw.cmd -B -q package }
 Invoke-Step 'Copy libraries' { .\mvnw.cmd -B -q dependency:copy-dependencies '-DincludeScope=runtime' '-DoutputDirectory=target/libs' }
 
-# JavaFX goes into the Java runtime (java.sql.rowset is required by the sqlite-jdbc module); the app jar and the SQLite driver stay as application modules.
+# JavaFX goes into the Java runtime (java.sql.rowset is required by the sqlite-jdbc module); the app jar and the other libraries stay as application modules.
 # The plain javafx-*.jar files (no "-win") are empty placeholders and must be skipped.
 $fxJars = (Get-ChildItem target\libs -Filter 'javafx-*-win.jar').FullName -join ';'
 New-Item -ItemType Directory -Force target\appmods | Out-Null
-Copy-Item target\gym-management-app-*.jar, target\libs\sqlite-jdbc-*.jar target\appmods
+Copy-Item target\gym-management-app-*.jar target\appmods
+# every other library (SQLite, ZXing, ...) stays an application module next to the app
+Get-ChildItem target\libs -Filter *.jar | Where-Object Name -notlike 'javafx-*' | Copy-Item -Destination target\appmods
 
 Invoke-Step 'Create Java runtime (jlink)' {
     & $jlink --module-path $fxJars `

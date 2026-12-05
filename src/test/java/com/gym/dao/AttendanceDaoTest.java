@@ -32,6 +32,11 @@ class AttendanceDaoTest {
                 dao.findOn(LocalDate.of(2026, 12, 5))); // midnight edges: only Dec 5, newest first
 
         assertEquals(2, dao.findByMember(sara).size());
+
+        // latest check-in on a given day, used to warn before a second check-in
+        assertEquals(java.util.Optional.of(LocalDateTime.of(2026, 12, 5, 0, 0)), dao.lastOn(sara, LocalDate.of(2026, 12, 5)));
+        assertEquals(java.util.Optional.empty(), dao.lastOn(sara, LocalDate.of(2026, 12, 6)));
+        assertEquals(java.util.Optional.of(LocalDateTime.of(2026, 12, 6, 0, 0)), dao.lastOn(omar, LocalDate.of(2026, 12, 6)));
         assertEquals(LocalDateTime.of(2026, 12, 6, 0, 0), dao.findByMember(omar).get(0).checkedInAt());
     }
 }

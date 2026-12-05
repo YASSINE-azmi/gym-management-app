@@ -12,6 +12,7 @@ import com.gym.model.Plan;
 import com.gym.model.Subscription;
 import com.gym.model.PaymentDetails;
 import com.gym.util.I18n;
+import com.gym.util.MemberCardPrinter;
 import com.gym.util.ReceiptPrinter;
 import com.gym.util.Theme;
 import java.time.LocalDate;
@@ -100,6 +101,8 @@ class TextFitTest {
             for (String lang : List.of("en", "fr")) {
                 I18n.setLanguage(lang);
                 collect(ReceiptPrinter.layoutReceipt(payment), lang + " receipt", found);
+                collect(MemberCardPrinter.layoutCard(new Member(123, "Abdelkarim", "Benabdellah El Idrissi",
+                        "0611111111", null, null, null, LocalDate.now(), null)), lang + " card", found);
             }
             return found;
         });

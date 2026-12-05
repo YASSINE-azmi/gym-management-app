@@ -9,6 +9,8 @@ import com.gym.model.MemberStatus;
 import com.gym.model.UnpaidSubscription;
 import com.gym.util.CsvExporter;
 import com.gym.util.Dialogs;
+import com.gym.util.MemberCardPrinter;
+import com.gym.util.MemberCode;
 import com.gym.util.Forms;
 import com.gym.util.SubscriptionRules;
 import java.io.File;
@@ -43,8 +45,10 @@ public class MembersController {
     @FXML private Button deleteButton;
     @FXML private Button subscribeButton;
     @FXML private Button payButton;
+    @FXML private Button cardButton;
     @FXML private Label errorLabel;
     @FXML private TableView<MemberOverview> table;
+    @FXML private TableColumn<MemberOverview, String> codeColumn;
     @FXML private TableColumn<MemberOverview, String> nameColumn;
     @FXML private TableColumn<MemberOverview, String> phoneColumn;
     @FXML private TableColumn<MemberOverview, String> planColumn;
@@ -60,6 +64,7 @@ public class MembersController {
     @FXML
     private void initialize() {
         nameColumn.setCellValueFactory(c -> text(c.getValue().member().lastName() + " " + c.getValue().member().firstName()));
+        codeColumn.setCellValueFactory(c -> text(MemberCode.of(c.getValue().member().id())));
         phoneColumn.setCellValueFactory(c -> text(c.getValue().member().phone()));
         planColumn.setCellValueFactory(c -> text(c.getValue().planName()));
         endColumn.setCellValueFactory(c -> text(c.getValue().endDate()));
@@ -95,6 +100,7 @@ public class MembersController {
         deleteButton.disableProperty().bind(noSelection);
         subscribeButton.disableProperty().bind(noSelection);
         payButton.disableProperty().bind(noSelection);
+        cardButton.disableProperty().bind(noSelection);
         reload();
     }
 
@@ -167,6 +173,14 @@ public class MembersController {
         }
     }
 
+    @FXML
+    private void onPrintCard() {
+        MemberOverview selected = table.getSelectionModel().getSelectedItem();
+        if (selected != null) {
+            Dialogs.info(MemberCardPrinter.print(selected.member(), window()));
+        }
+    }
+
     /** Exports the rows currently shown (search filter applied). */
     @FXML
     private void onExport() {
@@ -181,13 +195,13 @@ public class MembersController {
         LocalDate today = LocalDate.now();
         List<List<String>> lines = rows.stream().map(r -> {
             Member m = r.member();
-            return Arrays.asList(m.lastName(), m.firstName(), CsvExporter.asText(m.phone()), m.email(),
+            return Arrays.asList(MemberCode.of(m.id()), m.lastName(), m.firstName(), CsvExporter.asText(m.phone()), m.email(),
                     str(m.birthDate()), m.gender(), str(m.joinDate()), r.planName(), str(r.endDate()),
                     SubscriptionRules.status(r.endDate(), today).toString(),
                     String.format(Locale.ROOT, "%.2f", r.balanceDue()));
         }).toList();
         try {
-            CsvExporter.write(file.toPath(), List.of(I18n.t("csv.lastName"), I18n.t("csv.firstName"), I18n.t("field.phone"), I18n.t("field.email"), I18n.t("field.birthDate"),
+            CsvExporter.write(file.toPath(), List.of(I18n.t("field.code"), I18n.t("csv.lastName"), I18n.t("csv.firstName"), I18n.t("field.phone"), I18n.t("field.email"), I18n.t("field.birthDate"),
                     I18n.t("field.gender"), I18n.t("csv.joinDate"), I18n.t("field.plan"), I18n.t("field.endsOn"), I18n.t("field.status"), I18n.t("field.balanceDue")), lines);
             Dialogs.info(I18n.t("members.exported", lines.size(), file));
         } catch (IOException e) {

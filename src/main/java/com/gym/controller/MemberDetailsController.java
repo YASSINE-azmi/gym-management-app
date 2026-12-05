@@ -11,6 +11,7 @@ import com.gym.model.MemberStatus;
 import com.gym.model.PaymentDetails;
 import com.gym.model.SubscriptionSummary;
 import com.gym.util.Forms;
+import com.gym.util.MemberCode;
 import com.gym.util.SubscriptionRules;
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -79,7 +80,7 @@ public class MemberDetailsController {
 
     public void setMember(MemberOverview overview) {
         Member m = overview.member();
-        nameLabel.setText(m.fullName());
+        nameLabel.setText(m.fullName() + "   " + MemberCode.of(m.id()));
         phoneLabel.setText(m.phone());
         emailLabel.setText(orDash(m.email()));
         birthLabel.setText(orDash(m.birthDate()));
