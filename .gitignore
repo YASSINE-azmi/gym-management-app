@@ -1,0 +1,6 @@
+target/
+*.class
+gym.db
+.idea/
+*.iml
+.vscode/
