@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import javafx.scene.control.DatePicker;
+import javafx.util.StringConverter;
 
 /** Small helpers for reading form fields. */
 public final class Forms {
@@ -26,6 +27,21 @@ public final class Forms {
         return "%.2f".formatted(amount);
     }
 
+    /** Shows payment method codes (CASH, CARD) as translated labels in a ComboBox. */
+    public static StringConverter<String> methodConverter() {
+        return new StringConverter<>() {
+            @Override
+            public String toString(String code) {
+                return code == null ? "" : I18n.t("method." + code);
+            }
+
+            @Override
+            public String fromString(String text) {
+                return null; // not editable
+            }
+        };
+    }
+
     private static final DateTimeFormatter DATE_TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     public static String dateTime(LocalDateTime value) {
@@ -45,7 +61,7 @@ public final class Forms {
         try {
             return picker.getConverter().fromString(text);
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException("\"" + text + "\" is not a valid date.");
+            throw new IllegalArgumentException(I18n.t("form.invalidDate", text));
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.PlanDao;
 import com.gym.dao.SubscriptionDao;
 import com.gym.model.MemberOverview;
@@ -37,7 +38,7 @@ public class SubscribeController {
         planCombo.setConverter(new StringConverter<>() {
             @Override
             public String toString(Plan p) {
-                return p == null ? "" : p.name() + " (" + p.durationDays() + " days, " + Forms.money(p.price()) + ")";
+                return p == null ? "" : I18n.t("subscribe.planOption", p.name(), p.durationDays(), Forms.money(p.price()));
             }
 
             @Override
@@ -48,12 +49,13 @@ public class SubscribeController {
         try {
             planCombo.getItems().setAll(new PlanDao().findAll());
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
         if (planCombo.getItems().isEmpty()) {
-            errorLabel.setText("No plans yet: create one on the Plans screen first.");
+            errorLabel.setText(I18n.t("subscribe.noPlans"));
         }
         methodCombo.getItems().setAll("CASH", "CARD");
+        methodCombo.setConverter(Forms.methodConverter());
         methodCombo.setValue("CASH");
 
         planCombo.valueProperty().addListener((obs, old, plan) -> {
@@ -84,26 +86,24 @@ public class SubscribeController {
         Double amount = amountField.getText().isBlank() ? Double.valueOf(0) : Forms.parseMoney(amountField.getText());
 
         if (plan == null) {
-            return error("Choose a plan.");
+            return error(I18n.t("subscribe.choosePlan"));
         }
         if (start == null) {
-            return error("Start date is required.");
+            return error(I18n.t("subscribe.startRequired"));
         }
         if (amount == null || amount < 0 || amount > plan.price()) {
-            return error("Paid now must be between 0 and " + Forms.money(plan.price()) + ".");
+            return error(I18n.t("subscribe.paidInvalid", Forms.money(plan.price())));
         }
         if (latestEnd != null && !start.isAfter(latestEnd)
-                && !Dialogs.confirm("The current subscription runs until " + latestEnd
-                        + ".\nThe new one starts on " + start + ", so both overlap and the member pays twice for those days."
-                        + "\nSave anyway?")) {
-            return error("Choose a start date after " + latestEnd + ", or confirm the overlap.");
+                && !Dialogs.confirm(I18n.t("subscribe.overlapConfirm", latestEnd, start))) {
+            return error(I18n.t("subscribe.overlapError", latestEnd));
         }
         try {
             subscriptionDao.create(new Subscription(null, memberId, plan.id(), start,
                     SubscriptionRules.endDate(start, plan.durationDays()), plan.price()), amount, methodCombo.getValue());
             return true;
         } catch (SQLException e) {
-            return error("Database error: " + e.getMessage());
+            return error(I18n.t("error.db", e.getMessage()));
         }
     }
 

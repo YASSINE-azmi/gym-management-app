@@ -2,31 +2,39 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.SettingsController" spacing="12">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
-    <Label text="Settings" styleClass="page-title"/>
+    <Label text="%nav.settings" styleClass="page-title"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="%settings.language" labelFor="$languageCombo" style="-fx-font-weight: bold;"/>
+        <ComboBox fx:id="languageCombo" prefWidth="160"/>
+    </HBox>
 
     <VBox spacing="8" maxWidth="320">
-        <Label text="Change admin password" style="-fx-font-weight: bold;"/>
-        <Label text="Current password" labelFor="$currentField"/>
+        <padding><Insets top="16"/></padding>
+        <Label text="%settings.changeTitle" style="-fx-font-weight: bold;"/>
+        <Label text="%settings.current" labelFor="$currentField"/>
         <PasswordField fx:id="currentField"/>
-        <Label text="New password" labelFor="$newField"/>
+        <Label text="%settings.new" labelFor="$newField"/>
         <PasswordField fx:id="newField"/>
-        <Label text="Confirm new password" labelFor="$confirmField"/>
+        <Label text="%settings.confirm" labelFor="$confirmField"/>
         <PasswordField fx:id="confirmField"/>
         <Label fx:id="messageLabel" wrapText="true"/>
-        <Button text="Change password" defaultButton="true" onAction="#onChangePassword"/>
+        <Button text="%settings.changeButton" defaultButton="true" onAction="#onChangePassword"/>
     </VBox>
 
     <VBox spacing="6">
         <padding><Insets top="16"/></padding>
-        <Label text="Data file" style="-fx-font-weight: bold;"/>
+        <Label text="%settings.dataFile" style="-fx-font-weight: bold;"/>
         <Label fx:id="dataFileLabel" wrapText="true"/>
-        <Label text="Backup: close the app and copy this file somewhere safe (USB key, cloud folder)." wrapText="true"/>
+        <Label text="%settings.backupHint" wrapText="true"/>
     </VBox>
 </VBox>

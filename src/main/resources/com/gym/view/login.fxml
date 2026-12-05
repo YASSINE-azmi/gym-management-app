@@ -11,11 +11,11 @@
     <VBox alignment="CENTER" spacing="12" maxWidth="320" maxHeight="-Infinity">
         <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
-        <Label text="Gym Management" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
+        <Label text="%app.title" style="-fx-font-size: 22px; -fx-font-weight: bold;"/>
         <Label fx:id="infoLabel" wrapText="true"/>
 
-        <PasswordField fx:id="passwordField" promptText="Password" accessibleText="Password"/>
-        <PasswordField fx:id="confirmField" promptText="Confirm password" accessibleText="Confirm password"/>
+        <PasswordField fx:id="passwordField" promptText="%login.password" accessibleText="%login.password"/>
+        <PasswordField fx:id="confirmField" promptText="%login.confirm" accessibleText="%login.confirm"/>
 
         <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
         <Button fx:id="submitButton" defaultButton="true" maxWidth="Infinity" onAction="#onSubmit"/>

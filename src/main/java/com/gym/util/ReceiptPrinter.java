@@ -19,18 +19,18 @@ public final class ReceiptPrinter {
     public static String print(PaymentDetails p, Window owner) {
         PrinterJob job = PrinterJob.createPrinterJob();
         if (job == null) {
-            return "No printer found. Install a printer or enable \"Microsoft Print to PDF\" in Windows.";
+            return I18n.t("receipt.noPrinter");
         }
         if (!job.showPrintDialog(owner)) {
             job.cancelJob();
-            return "Printing cancelled.";
+            return I18n.t("receipt.cancelled");
         }
         VBox receipt = receipt(p);
         new Scene(receipt); // a node needs a scene to get its CSS and layout before printing
         receipt.applyCss();
         receipt.layout();
         boolean ok = job.printPage(receipt) && job.endJob();
-        return ok ? "Receipt #" + p.id() + " sent to the printer." : "Printing failed.";
+        return ok ? I18n.t("receipt.sent", p.id()) : I18n.t("receipt.failed");
     }
 
     private static VBox receipt(PaymentDetails p) {
@@ -38,20 +38,20 @@ public final class ReceiptPrinter {
         lines.setHgap(24);
         lines.setVgap(6);
         String[][] rows = {
-                {"Receipt no.", "#" + p.id()},
-                {"Date", Forms.dateTime(p.paidAt())},
-                {"Member", p.memberName()},
-                {"Plan", p.planName()},
-                {"Amount", Forms.money(p.amount())},
-                {"Method", p.method()},
+                {I18n.t("receipt.no"), "#" + p.id()},
+                {I18n.t("field.date"), Forms.dateTime(p.paidAt())},
+                {I18n.t("field.member"), p.memberName()},
+                {I18n.t("field.plan"), p.planName()},
+                {I18n.t("field.amount"), Forms.money(p.amount())},
+                {I18n.t("field.method"), I18n.t("method." + p.method())},
         };
         for (int i = 0; i < rows.length; i++) {
             lines.addRow(i, new Label(rows[i][0]), bold(rows[i][1]));
         }
 
-        Label title = bold("GYM MANAGEMENT");
+        Label title = bold(I18n.t("app.title").toUpperCase());
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
-        VBox box = new VBox(14, title, new Label("Payment receipt"), lines, new Label("Thank you!"));
+        VBox box = new VBox(14, title, new Label(I18n.t("receipt.title")), lines, new Label(I18n.t("receipt.thanks")));
         box.setPadding(new Insets(30));
         box.setStyle("-fx-background-color: white;");
         return box;

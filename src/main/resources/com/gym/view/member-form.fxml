@@ -14,28 +14,28 @@
         <ColumnConstraints minWidth="-Infinity"/>
         <ColumnConstraints hgrow="ALWAYS"/>
     </columnConstraints>
-    <Label text="First name *" labelFor="$firstNameField" GridPane.rowIndex="0"/>
+    <Label text="%form.firstName" labelFor="$firstNameField" GridPane.rowIndex="0"/>
     <TextField fx:id="firstNameField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-    <Label text="Last name *" labelFor="$lastNameField" GridPane.rowIndex="1"/>
+    <Label text="%form.lastName" labelFor="$lastNameField" GridPane.rowIndex="1"/>
     <TextField fx:id="lastNameField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-    <Label text="Phone *" labelFor="$phoneField" GridPane.rowIndex="2"/>
-    <TextField fx:id="phoneField" promptText="e.g. 0612345678" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    <Label text="%form.phoneReq" labelFor="$phoneField" GridPane.rowIndex="2"/>
+    <TextField fx:id="phoneField" promptText="%form.phoneHint" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-    <Label text="Email" labelFor="$emailField" GridPane.rowIndex="3"/>
+    <Label text="%field.email" labelFor="$emailField" GridPane.rowIndex="3"/>
     <TextField fx:id="emailField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-    <Label text="Birth date" labelFor="$birthDatePicker" GridPane.rowIndex="4"/>
+    <Label text="%field.birthDate" labelFor="$birthDatePicker" GridPane.rowIndex="4"/>
     <DatePicker fx:id="birthDatePicker" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-    <Label text="Gender" labelFor="$genderCombo" GridPane.rowIndex="5"/>
+    <Label text="%field.gender" labelFor="$genderCombo" GridPane.rowIndex="5"/>
     <ComboBox fx:id="genderCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
-    <Label text="Join date *" labelFor="$joinDatePicker" GridPane.rowIndex="6"/>
+    <Label text="%form.joinDate" labelFor="$joinDatePicker" GridPane.rowIndex="6"/>
     <DatePicker fx:id="joinDatePicker" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
 
-    <Label text="Notes" labelFor="$notesArea" GridPane.rowIndex="7"/>
+    <Label text="%field.notes" labelFor="$notesArea" GridPane.rowIndex="7"/>
     <TextArea fx:id="notesArea" prefRowCount="3" wrapText="true" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
 
     <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"

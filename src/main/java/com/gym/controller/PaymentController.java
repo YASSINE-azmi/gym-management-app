@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.PaymentDao;
 import com.gym.model.Payment;
 import com.gym.model.UnpaidSubscription;
@@ -27,13 +28,14 @@ public class PaymentController {
     @FXML
     private void initialize() {
         methodCombo.getItems().setAll("CASH", "CARD");
+        methodCombo.setConverter(Forms.methodConverter());
         methodCombo.setValue("CASH");
     }
 
     public void setSubscription(String memberName, UnpaidSubscription u) {
         unpaid = u;
         memberLabel.setText(memberName);
-        subscriptionLabel.setText(u.planName() + ", " + u.startDate() + " to " + u.endDate());
+        subscriptionLabel.setText(I18n.t("payment.forText", u.planName(), u.startDate(), u.endDate()));
         remainingLabel.setText(Forms.money(u.remaining()));
         amountField.setText(Forms.money(u.remaining()).replace(',', '.'));
     }
@@ -41,14 +43,14 @@ public class PaymentController {
     public boolean save() {
         Double amount = Forms.parseMoney(amountField.getText());
         if (amount == null || amount <= 0 || amount > unpaid.remaining() + 0.001) {
-            errorLabel.setText("Amount must be more than 0 and at most " + Forms.money(unpaid.remaining()) + ".");
+            errorLabel.setText(I18n.t("payment.amountInvalid", Forms.money(unpaid.remaining())));
             return false;
         }
         try {
             paymentDao.insert(new Payment(null, unpaid.subscriptionId(), amount, LocalDateTime.now(), methodCombo.getValue()));
             return true;
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
             return false;
         }
     }

@@ -14,15 +14,15 @@
     </fx:define>
     <left>
         <VBox styleClass="sidebar" spacing="4">
-            <Label text="Gym Management" styleClass="sidebar-title"/>
-            <ToggleButton fx:id="dashboardButton" text="Dashboard" userData="dashboard" toggleGroup="$nav" onAction="#onNavigate"/>
-            <ToggleButton text="Members" userData="members" toggleGroup="$nav" onAction="#onNavigate"/>
-            <ToggleButton text="Check-in" userData="checkin" toggleGroup="$nav" onAction="#onNavigate"/>
-            <ToggleButton text="Plans" userData="plans" toggleGroup="$nav" onAction="#onNavigate"/>
-            <ToggleButton text="Payments" userData="payments" toggleGroup="$nav" onAction="#onNavigate"/>
-            <ToggleButton text="Settings" userData="settings" toggleGroup="$nav" onAction="#onNavigate"/>
+            <Label text="%app.title" styleClass="sidebar-title"/>
+            <ToggleButton fx:id="dashboardButton" text="%nav.dashboard" userData="dashboard" toggleGroup="$nav" onAction="#onNavigate"/>
+            <ToggleButton text="%nav.members" userData="members" toggleGroup="$nav" onAction="#onNavigate"/>
+            <ToggleButton text="%nav.checkin" userData="checkin" toggleGroup="$nav" onAction="#onNavigate"/>
+            <ToggleButton text="%nav.plans" userData="plans" toggleGroup="$nav" onAction="#onNavigate"/>
+            <ToggleButton text="%nav.payments" userData="payments" toggleGroup="$nav" onAction="#onNavigate"/>
+            <ToggleButton text="%nav.settings" userData="settings" toggleGroup="$nav" onAction="#onNavigate"/>
             <Region VBox.vgrow="ALWAYS"/>
-            <Button text="Log out" onAction="#onLogout"/>
+            <Button text="%nav.logout" onAction="#onLogout"/>
         </VBox>
     </left>
 </BorderPane>

@@ -13,28 +13,28 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.PaymentsController" spacing="12">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
-    <Label text="Payments" styleClass="page-title"/>
+    <Label text="%nav.payments" styleClass="page-title"/>
 
     <HBox spacing="8" alignment="CENTER_LEFT">
-        <Label text="From" labelFor="$fromPicker"/>
+        <Label text="%payments.from" labelFor="$fromPicker"/>
         <DatePicker fx:id="fromPicker" prefWidth="140"/>
-        <Label text="To" labelFor="$toPicker"/>
+        <Label text="%payments.to" labelFor="$toPicker"/>
         <DatePicker fx:id="toPicker" prefWidth="140"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="printButton" text="Print receipt" onAction="#onPrint"/>
+        <Button fx:id="printButton" text="%payments.print" onAction="#onPrint"/>
     </HBox>
 
     <Label fx:id="messageLabel" wrapText="true"/>
 
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
-        <placeholder><Label text="No payments in this period."/></placeholder>
+        <placeholder><Label text="%payments.none"/></placeholder>
         <columns>
-            <TableColumn fx:id="idColumn" text="No." prefWidth="60"/>
-            <TableColumn fx:id="dateColumn" text="Date" prefWidth="140"/>
-            <TableColumn fx:id="memberColumn" text="Member" prefWidth="220"/>
-            <TableColumn fx:id="planColumn" text="Plan" prefWidth="130"/>
-            <TableColumn fx:id="amountColumn" text="Amount" prefWidth="100"/>
-            <TableColumn fx:id="methodColumn" text="Method" prefWidth="80"/>
+            <TableColumn fx:id="idColumn" text="%payments.no" prefWidth="60"/>
+            <TableColumn fx:id="dateColumn" text="%field.date" prefWidth="140"/>
+            <TableColumn fx:id="memberColumn" text="%field.member" prefWidth="220"/>
+            <TableColumn fx:id="planColumn" text="%field.plan" prefWidth="130"/>
+            <TableColumn fx:id="amountColumn" text="%field.amount" prefWidth="100"/>
+            <TableColumn fx:id="methodColumn" text="%field.method" prefWidth="80"/>
         </columns>
     </TableView>
 

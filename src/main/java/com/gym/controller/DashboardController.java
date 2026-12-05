@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.AttendanceDao;
 import com.gym.dao.MemberDao;
 import com.gym.dao.StatsDao;
@@ -77,12 +78,12 @@ public class DashboardController {
                     .collect(Collectors.groupingBy(MemberOverview::planName, TreeMap::new, Collectors.counting()));
             perPlan.forEach((plan, count) -> planChart.getData().add(new PieChart.Data(plan + " (" + count + ")", count)));
             if (perPlan.isEmpty()) {
-                planChart.setTitle("Active members per plan: none yet");
+                planChart.setTitle(I18n.t("dashboard.planChartEmpty"));
             }
 
             expiringTable.setItems(FXCollections.observableArrayList(expiring));
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
     }
 

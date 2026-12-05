@@ -8,6 +8,7 @@ import java.util.function.Predicate;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.stage.Window;
@@ -23,36 +24,45 @@ public final class Dialogs {
      * and the dialog only closes when it returns true. Returns true if the user confirmed and the save succeeded.
      */
     public static <C> boolean show(Window owner, String title, String view, Consumer<C> setup, Predicate<C> onOk) {
-        FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + view + ".fxml"));
-        Dialog<ButtonType> dialog = build(owner, title, loader, ButtonType.OK, ButtonType.CANCEL);
+        ButtonType ok = button("button.ok", ButtonData.OK_DONE);
+        FXMLLoader loader = App.loader(view);
+        Dialog<ButtonType> dialog = build(owner, title, loader, ok, button("button.cancel", ButtonData.CANCEL_CLOSE));
         C controller = loader.getController();
         setup.accept(controller);
-        dialog.getDialogPane().lookupButton(ButtonType.OK).addEventFilter(ActionEvent.ACTION, e -> {
+        dialog.getDialogPane().lookupButton(ok).addEventFilter(ActionEvent.ACTION, e -> {
             if (!onOk.test(controller)) {
                 e.consume(); // keep the dialog open so the user can fix the error
             }
         });
-        return dialog.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK;
+        return dialog.showAndWait().orElse(null) == ok;
     }
 
     /** Shows view/&lt;view&gt;.fxml read-only, with a single Close button. */
     public static <C> void view(Window owner, String title, String view, Consumer<C> setup) {
-        FXMLLoader loader = new FXMLLoader(App.class.getResource("view/" + view + ".fxml"));
-        Dialog<ButtonType> dialog = build(owner, title, loader, ButtonType.CLOSE);
+        FXMLLoader loader = App.loader(view);
+        Dialog<ButtonType> dialog = build(owner, title, loader, button("button.close", ButtonData.CANCEL_CLOSE));
         setup.accept(loader.getController());
         dialog.showAndWait();
     }
 
     public static boolean confirm(String message) {
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, ButtonType.YES, ButtonType.NO);
+        ButtonType yes = button("button.yes", ButtonData.YES);
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, message, yes, button("button.no", ButtonData.NO));
         alert.setHeaderText(null);
-        return alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES;
+        alert.setTitle(I18n.t("app.title"));
+        return alert.showAndWait().orElse(null) == yes;
     }
 
     public static void info(String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION, message);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION, message, button("button.ok", ButtonData.OK_DONE));
         alert.setHeaderText(null);
+        alert.setTitle(I18n.t("app.title"));
         alert.showAndWait();
+    }
+
+    /** JavaFX's built-in OK/Cancel/Yes/No follow the Windows language, so buttons get their text from I18n. */
+    private static ButtonType button(String key, ButtonData data) {
+        return new ButtonType(I18n.t(key), data);
     }
 
     private static Dialog<ButtonType> build(Window owner, String title, FXMLLoader loader, ButtonType... buttons) {

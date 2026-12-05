@@ -13,31 +13,31 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.MembersController" spacing="12">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
-    <Label text="Members" styleClass="page-title"/>
+    <Label text="%nav.members" styleClass="page-title"/>
 
     <HBox spacing="8">
-        <TextField fx:id="searchField" promptText="Search by name or phone" accessibleText="Search members" prefWidth="260"/>
+        <TextField fx:id="searchField" promptText="%members.search" accessibleText="%members.searchA11y" prefWidth="260"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Add" onAction="#onAdd"/>
-        <Button fx:id="detailsButton" text="Details" onAction="#onDetails"/>
-        <Button fx:id="editButton" text="Edit" onAction="#onEdit"/>
-        <Button fx:id="deleteButton" text="Delete" onAction="#onDelete"/>
-        <Button fx:id="subscribeButton" text="Subscribe / Renew" onAction="#onSubscribe"/>
-        <Button fx:id="payButton" text="Add payment" onAction="#onPay"/>
-        <Button text="Export CSV" onAction="#onExport"/>
+        <Button text="%action.add" onAction="#onAdd"/>
+        <Button fx:id="detailsButton" text="%action.details" onAction="#onDetails"/>
+        <Button fx:id="editButton" text="%action.edit" onAction="#onEdit"/>
+        <Button fx:id="deleteButton" text="%action.delete" onAction="#onDelete"/>
+        <Button fx:id="subscribeButton" text="%members.subscribe" onAction="#onSubscribe"/>
+        <Button fx:id="payButton" text="%members.addPayment" onAction="#onPay"/>
+        <Button text="%members.export" onAction="#onExport"/>
     </HBox>
 
     <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
 
     <TableView fx:id="table" VBox.vgrow="ALWAYS">
-        <placeholder><Label text="No members found."/></placeholder>
+        <placeholder><Label text="%members.none"/></placeholder>
         <columns>
-            <TableColumn fx:id="nameColumn" text="Name" prefWidth="200"/>
-            <TableColumn fx:id="phoneColumn" text="Phone" prefWidth="120"/>
-            <TableColumn fx:id="planColumn" text="Plan" prefWidth="120"/>
-            <TableColumn fx:id="endColumn" text="Ends on" prefWidth="100"/>
-            <TableColumn fx:id="statusColumn" text="Status" prefWidth="120"/>
-            <TableColumn fx:id="dueColumn" text="Balance due" prefWidth="100"/>
+            <TableColumn fx:id="nameColumn" text="%field.name" prefWidth="200"/>
+            <TableColumn fx:id="phoneColumn" text="%field.phone" prefWidth="120"/>
+            <TableColumn fx:id="planColumn" text="%field.plan" prefWidth="120"/>
+            <TableColumn fx:id="endColumn" text="%field.endsOn" prefWidth="100"/>
+            <TableColumn fx:id="statusColumn" text="%field.status" prefWidth="120"/>
+            <TableColumn fx:id="dueColumn" text="%field.balanceDue" prefWidth="100"/>
         </columns>
     </TableView>
 </VBox>

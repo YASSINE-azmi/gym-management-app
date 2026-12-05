@@ -1,13 +1,14 @@
 package com.gym.controller;
 
 import com.gym.App;
+import com.gym.util.I18n;
 import java.io.IOException;
 import java.net.URL;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
 import javafx.stage.Stage;
 
@@ -16,6 +17,7 @@ public class MainController {
 
     @FXML private BorderPane root;
     @FXML private ToggleButton dashboardButton;
+    @FXML private ToggleGroup nav;
 
     @FXML
     private void initialize() {
@@ -30,6 +32,12 @@ public class MainController {
         show((String) button.getUserData());
     }
 
+    /** Selects the sidebar button of {@code view} and shows that screen. */
+    public void open(String view) {
+        nav.getToggles().stream().filter(t -> view.equals(t.getUserData())).findFirst().ifPresent(t -> t.setSelected(true));
+        show(view);
+    }
+
     @FXML
     private void onLogout() {
         App.showLogin((Stage) root.getScene().getWindow());
@@ -39,9 +47,9 @@ public class MainController {
         URL url = App.class.getResource("view/" + view + ".fxml");
         try {
             // screens not built yet (later milestones) show a placeholder instead of failing
-            root.setCenter(url == null ? new Label("Coming soon") : FXMLLoader.load(url));
+            root.setCenter(url == null ? new Label(I18n.t("main.comingSoon")) : App.loader(view).load());
         } catch (IOException e) {
-            root.setCenter(new Label("Could not open this screen: " + e.getMessage()));
+            root.setCenter(new Label(I18n.t("main.cannotOpen", e.getMessage())));
         }
     }
 }

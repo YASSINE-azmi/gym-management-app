@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.AttendanceDao;
 import com.gym.dao.MemberDao;
 import com.gym.model.Attendance;
@@ -48,7 +49,7 @@ public class CheckInController {
             members = new FilteredList<>(FXCollections.observableArrayList(memberDao.findOverview()));
         } catch (SQLException e) {
             members = new FilteredList<>(FXCollections.observableArrayList());
-            showMessage("Database error: " + e.getMessage(), true);
+            showMessage(I18n.t("error.db", e.getMessage()), true);
         }
         memberList.setItems(members);
         memberList.setCellFactory(lv -> new ListCell<>() {
@@ -87,17 +88,17 @@ public class CheckInController {
         MemberStatus status = status(selected);
         String name = selected.member().fullName();
         if ((status == MemberStatus.EXPIRED || status == MemberStatus.NONE)
-                && !Dialogs.confirm(name + " has no active subscription (" + status + ").\nCheck in anyway?")) {
+                && !Dialogs.confirm(I18n.t("checkin.confirmInactive", name, status))) {
             return;
         }
         try {
             attendanceDao.checkIn(selected.member().id(), LocalDateTime.now());
         } catch (SQLException e) {
-            showMessage("Database error: " + e.getMessage(), true);
+            showMessage(I18n.t("error.db", e.getMessage()), true);
             return;
         }
         boolean warn = status != MemberStatus.ACTIVE;
-        showMessage(name + " checked in." + (warn ? " Subscription: " + status + "." : ""), warn);
+        showMessage(warn ? I18n.t("checkin.doneWarn", name, status) : I18n.t("checkin.done", name), warn);
         if (LocalDate.now().equals(dayPicker.getValue())) {
             loadDay();
         } else {
@@ -115,9 +116,9 @@ public class CheckInController {
         try {
             List<Attendance> visits = attendanceDao.findOn(day);
             todayTable.setItems(FXCollections.observableArrayList(visits));
-            todayLabel.setText((day.equals(LocalDate.now()) ? "Today" : day.toString()) + ": " + visits.size() + " check-in(s)");
+            todayLabel.setText(day.equals(LocalDate.now()) ? I18n.t("checkin.todayCount", visits.size()) : I18n.t("checkin.dayCount", day, visits.size()));
         } catch (SQLException e) {
-            showMessage("Database error: " + e.getMessage(), true);
+            showMessage(I18n.t("error.db", e.getMessage()), true);
         }
     }
 

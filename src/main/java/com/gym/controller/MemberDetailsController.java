@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.AttendanceDao;
 import com.gym.dao.PaymentDao;
 import com.gym.dao.SubscriptionDao;
@@ -68,7 +69,7 @@ public class MemberDetailsController {
 
         payDateColumn.setCellValueFactory(c -> text(Forms.dateTime(c.getValue().paidAt())));
         payAmountColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().amount())));
-        payMethodColumn.setCellValueFactory(c -> text(c.getValue().method()));
+        payMethodColumn.setCellValueFactory(c -> text(I18n.t("method." + c.getValue().method())));
         payPlanColumn.setCellValueFactory(c -> text(c.getValue().planName()));
 
         visitDateColumn.setCellValueFactory(c -> text(Forms.dateTime(c.getValue().checkedInAt())));
@@ -95,11 +96,11 @@ public class MemberDetailsController {
             subscriptionsTable.setItems(FXCollections.observableArrayList(subs));
             paymentsTable.setItems(FXCollections.observableArrayList(payments));
             visitsTable.setItems(FXCollections.observableArrayList(visits));
-            subscriptionsTab.setText("Subscriptions (" + subs.size() + ")");
-            paymentsTab.setText("Payments (" + payments.size() + ")");
-            visitsTab.setText("Visits (" + visits.size() + ")");
+            subscriptionsTab.setText(I18n.t("details.subscriptions") + " (" + subs.size() + ")");
+            paymentsTab.setText(I18n.t("nav.payments") + " (" + payments.size() + ")");
+            visitsTab.setText(I18n.t("details.visits") + " (" + visits.size() + ")");
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
     }
 

@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.PlanDao;
 import com.gym.model.Plan;
 import com.gym.util.Dialogs;
@@ -48,11 +49,11 @@ public class PlansController {
         Double price = Forms.parseMoney(priceField.getText());
 
         if (name.isEmpty() || name.length() > 50) {
-            showError("Name is required (max 50 characters).");
+            showError(I18n.t("plans.nameInvalid"));
         } else if (duration == null || duration <= 0) {
-            showError("Duration must be a whole number of days greater than 0.");
+            showError(I18n.t("plans.durationInvalid"));
         } else if (price == null || price < 0) {
-            showError("Price must be a number of 0 or more.");
+            showError(I18n.t("plans.priceInvalid"));
         } else {
             try {
                 Plan plan = new Plan(selected == null ? null : selected.id(), name, duration, price);
@@ -65,8 +66,8 @@ public class PlansController {
                 fillForm(null);
             } catch (SQLException e) {
                 showError(e.getMessage().contains("UNIQUE")
-                        ? "A plan named \"" + name + "\" already exists."
-                        : "Database error: " + e.getMessage());
+                        ? I18n.t("plans.nameTaken", name)
+                        : I18n.t("error.db", e.getMessage()));
             }
         }
     }
@@ -84,7 +85,7 @@ public class PlansController {
         if (selected == null) {
             return;
         }
-        if (!Dialogs.confirm("Delete the plan \"" + selected.name() + "\"?")) {
+        if (!Dialogs.confirm(I18n.t("plans.confirmDelete", selected.name()))) {
             return;
         }
         try {
@@ -93,8 +94,8 @@ public class PlansController {
             fillForm(null);
         } catch (SQLException e) {
             showError(e.getMessage().contains("FOREIGN KEY")
-                    ? "This plan is used by subscriptions, so it cannot be deleted."
-                    : "Database error: " + e.getMessage());
+                    ? I18n.t("plans.inUse")
+                    : I18n.t("error.db", e.getMessage()));
         }
     }
 
@@ -102,12 +103,12 @@ public class PlansController {
         try {
             table.setItems(FXCollections.observableArrayList(planDao.findAll()));
         } catch (SQLException e) {
-            showError("Database error: " + e.getMessage());
+            showError(I18n.t("error.db", e.getMessage()));
         }
     }
 
     private void fillForm(Plan plan) {
-        formTitle.setText(plan == null ? "New plan" : "Edit plan");
+        formTitle.setText(I18n.t(plan == null ? "plans.new" : "plans.edit"));
         nameField.setText(plan == null ? "" : plan.name());
         durationField.setText(plan == null ? "" : String.valueOf(plan.durationDays()));
         priceField.setText(plan == null ? "" : "%.2f".formatted(plan.price()).replace(',', '.'));

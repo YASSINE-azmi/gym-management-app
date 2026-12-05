@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.MemberDao;
 import com.gym.model.Member;
 import com.gym.util.Forms;
@@ -64,22 +65,22 @@ public class MemberFormController {
         }
 
         if (first.isEmpty() || last.isEmpty()) {
-            return error("First and last name are required.");
+            return error(I18n.t("member.nameRequired"));
         }
         if (first.length() > 50 || last.length() > 50) {
-            return error("Names must be 50 characters or less.");
+            return error(I18n.t("member.nameTooLong"));
         }
         if (!phone.matches("\\+?[0-9 ]{6,20}")) {
-            return error("Phone must contain 6 to 20 digits (spaces and a leading + allowed).");
+            return error(I18n.t("member.phoneInvalid"));
         }
         if (email != null && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
-            return error("Email is not valid.");
+            return error(I18n.t("member.emailInvalid"));
         }
         if (birth != null && !birth.isBefore(LocalDate.now())) {
-            return error("Birth date must be in the past.");
+            return error(I18n.t("member.birthFuture"));
         }
         if (join == null) {
-            return error("Join date is required.");
+            return error(I18n.t("member.joinRequired"));
         }
 
         Member m = new Member(memberId, first, last, phone, email, birth, genderCombo.getValue(), join,
@@ -93,8 +94,8 @@ public class MemberFormController {
             return true;
         } catch (SQLException e) {
             return error(e.getMessage().contains("UNIQUE")
-                    ? "Another member already uses the phone " + phone + "."
-                    : "Database error: " + e.getMessage());
+                    ? I18n.t("member.phoneTaken", phone)
+                    : I18n.t("error.db", e.getMessage()));
         }
     }
 

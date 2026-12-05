@@ -13,22 +13,22 @@
         <ColumnConstraints minWidth="-Infinity"/>
         <ColumnConstraints hgrow="ALWAYS"/>
     </columnConstraints>
-    <Label text="Member" GridPane.rowIndex="0"/>
+    <Label text="%field.member" GridPane.rowIndex="0"/>
     <Label fx:id="memberLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-    <Label text="Plan *" labelFor="$planCombo" GridPane.rowIndex="1"/>
+    <Label text="%subscribe.planReq" labelFor="$planCombo" GridPane.rowIndex="1"/>
     <ComboBox fx:id="planCombo" maxWidth="Infinity" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-    <Label text="Start date *" labelFor="$startPicker" GridPane.rowIndex="2"/>
+    <Label text="%subscribe.startReq" labelFor="$startPicker" GridPane.rowIndex="2"/>
     <DatePicker fx:id="startPicker" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-    <Label text="Ends on" GridPane.rowIndex="3"/>
+    <Label text="%field.endsOn" GridPane.rowIndex="3"/>
     <Label fx:id="endLabel" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-    <Label text="Paid now" labelFor="$amountField" GridPane.rowIndex="4"/>
+    <Label text="%subscribe.paidNow" labelFor="$amountField" GridPane.rowIndex="4"/>
     <TextField fx:id="amountField" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
-    <Label text="Method" labelFor="$methodCombo" GridPane.rowIndex="5"/>
+    <Label text="%field.method" labelFor="$methodCombo" GridPane.rowIndex="5"/>
     <ComboBox fx:id="methodCombo" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
 
     <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"

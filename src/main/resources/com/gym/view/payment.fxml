@@ -12,19 +12,19 @@
         <ColumnConstraints minWidth="-Infinity"/>
         <ColumnConstraints hgrow="ALWAYS"/>
     </columnConstraints>
-    <Label text="Member" GridPane.rowIndex="0"/>
+    <Label text="%field.member" GridPane.rowIndex="0"/>
     <Label fx:id="memberLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
 
-    <Label text="For" GridPane.rowIndex="1"/>
+    <Label text="%payment.for" GridPane.rowIndex="1"/>
     <Label fx:id="subscriptionLabel" wrapText="true" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
 
-    <Label text="Remaining" GridPane.rowIndex="2"/>
+    <Label text="%field.remaining" GridPane.rowIndex="2"/>
     <Label fx:id="remainingLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
 
-    <Label text="Amount *" labelFor="$amountField" GridPane.rowIndex="3"/>
+    <Label text="%payment.amountReq" labelFor="$amountField" GridPane.rowIndex="3"/>
     <TextField fx:id="amountField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
 
-    <Label text="Method" labelFor="$methodCombo" GridPane.rowIndex="4"/>
+    <Label text="%field.method" labelFor="$methodCombo" GridPane.rowIndex="4"/>
     <ComboBox fx:id="methodCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
 
     <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"

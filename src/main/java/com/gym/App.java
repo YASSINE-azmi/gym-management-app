@@ -1,6 +1,9 @@
 package com.gym;
 
+import com.gym.controller.MainController;
 import com.gym.dao.Database;
+import com.gym.dao.SettingDao;
+import com.gym.util.I18n;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -21,13 +24,14 @@ public class App extends Application {
     public void init() throws Exception {
         Files.createDirectories(DATA_FILE.getParent());
         Database.init("jdbc:sqlite:" + DATA_FILE, DATA_FILE.getParent().resolve("backups"));
+        I18n.setLanguage(new SettingDao().get("language", I18n.DEFAULT_LANGUAGE));
     }
 
     @Override
     public void start(Stage stage) {
         Scene scene = new Scene(load("login"), 1000, 650);
         scene.getStylesheets().add(App.class.getResource("style.css").toExternalForm());
-        stage.setTitle("Gym Management");
+        stage.setTitle(I18n.t("app.title"));
         stage.setScene(scene);
         stage.show();
     }
@@ -37,6 +41,23 @@ public class App extends Application {
         stage.getScene().setRoot(load("main"));
     }
 
+    /** Rebuilds the main window (e.g. after a language change) and opens {@code view} in it. */
+    public static void showMain(Stage stage, String view) {
+        FXMLLoader loader = loader("main");
+        try {
+            stage.getScene().setRoot(loader.load());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot load view main", e);
+        }
+        stage.setTitle(I18n.t("app.title"));
+        ((MainController) loader.getController()).open(view);
+    }
+
+    /** A loader for view/&lt;view&gt;.fxml with the current language, so FXML can use text="%key". */
+    public static FXMLLoader loader(String view) {
+        return new FXMLLoader(App.class.getResource("view/" + view + ".fxml"), I18n.bundle());
+    }
+
     /** Called on log out. */
     public static void showLogin(Stage stage) {
         stage.getScene().setRoot(load("login"));
@@ -44,7 +65,7 @@ public class App extends Application {
 
     private static Parent load(String view) {
         try {
-            return FXMLLoader.load(App.class.getResource("view/" + view + ".fxml"));
+            return loader(view).load();
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot load view " + view, e);
         }

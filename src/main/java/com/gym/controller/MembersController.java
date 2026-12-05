@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.MemberDao;
 import com.gym.dao.SubscriptionDao;
 import com.gym.model.Member;
@@ -99,7 +100,7 @@ public class MembersController {
 
     @FXML
     private void onAdd() {
-        if (Dialogs.<MemberFormController>show(window(), "Add member", "member-form", f -> f.setMember(null),
+        if (Dialogs.<MemberFormController>show(window(), I18n.t("members.addTitle"), "member-form", f -> f.setMember(null),
                 MemberFormController::save)) {
             reload();
         }
@@ -109,14 +110,14 @@ public class MembersController {
     private void onDetails() {
         MemberOverview selected = table.getSelectionModel().getSelectedItem();
         if (selected != null) {
-            Dialogs.<MemberDetailsController>view(window(), "Member details", "member-details", d -> d.setMember(selected));
+            Dialogs.<MemberDetailsController>view(window(), I18n.t("members.detailsTitle"), "member-details", d -> d.setMember(selected));
         }
     }
 
     @FXML
     private void onEdit() {
         MemberOverview selected = table.getSelectionModel().getSelectedItem();
-        if (selected != null && Dialogs.<MemberFormController>show(window(), "Edit member", "member-form",
+        if (selected != null && Dialogs.<MemberFormController>show(window(), I18n.t("members.editTitle"), "member-form",
                 f -> f.setMember(selected.member()), MemberFormController::save)) {
             reload();
         }
@@ -125,22 +126,21 @@ public class MembersController {
     @FXML
     private void onDelete() {
         MemberOverview selected = table.getSelectionModel().getSelectedItem();
-        if (selected == null || !Dialogs.confirm("Delete " + selected.member().fullName()
-                + "?\nTheir subscriptions, payments and visits will also be deleted. This cannot be undone.")) {
+        if (selected == null || !Dialogs.confirm(I18n.t("members.confirmDelete", selected.member().fullName()))) {
             return;
         }
         try {
             memberDao.delete(selected.member().id());
             reload();
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
     }
 
     @FXML
     private void onSubscribe() {
         MemberOverview selected = table.getSelectionModel().getSelectedItem();
-        if (selected != null && Dialogs.<SubscribeController>show(window(), "Subscribe / Renew", "subscribe",
+        if (selected != null && Dialogs.<SubscribeController>show(window(), I18n.t("members.subscribe"), "subscribe",
                 s -> s.setMember(selected), SubscribeController::save)) {
             reload();
         }
@@ -156,12 +156,12 @@ public class MembersController {
         try {
             unpaid = subscriptionDao.findOldestUnpaid(selected.member().id());
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
             return;
         }
         if (unpaid.isEmpty()) {
-            Dialogs.info(selected.member().fullName() + " has nothing left to pay.");
-        } else if (Dialogs.<PaymentController>show(window(), "Add payment", "payment",
+            Dialogs.info(I18n.t("members.nothingToPay", selected.member().fullName()));
+        } else if (Dialogs.<PaymentController>show(window(), I18n.t("members.addPayment"), "payment",
                 p -> p.setSubscription(selected.member().fullName(), unpaid.get()), PaymentController::save)) {
             reload();
         }
@@ -171,7 +171,7 @@ public class MembersController {
     @FXML
     private void onExport() {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Export members");
+        chooser.setTitle(I18n.t("members.exportTitle"));
         chooser.setInitialFileName("members-" + LocalDate.now() + ".csv");
         chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV file", "*.csv"));
         File file = chooser.showSaveDialog(window());
@@ -187,11 +187,11 @@ public class MembersController {
                     String.format(Locale.ROOT, "%.2f", r.balanceDue()));
         }).toList();
         try {
-            CsvExporter.write(file.toPath(), List.of("Last name", "First name", "Phone", "Email", "Birth date",
-                    "Gender", "Join date", "Plan", "Ends on", "Status", "Balance due"), lines);
-            Dialogs.info(lines.size() + " member(s) exported to\n" + file);
+            CsvExporter.write(file.toPath(), List.of(I18n.t("csv.lastName"), I18n.t("csv.firstName"), I18n.t("field.phone"), I18n.t("field.email"), I18n.t("field.birthDate"),
+                    I18n.t("field.gender"), I18n.t("csv.joinDate"), I18n.t("field.plan"), I18n.t("field.endsOn"), I18n.t("field.status"), I18n.t("field.balanceDue")), lines);
+            Dialogs.info(I18n.t("members.exported", lines.size(), file));
         } catch (IOException e) {
-            errorLabel.setText("Could not write the file: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.file", e.getMessage()));
         }
     }
 
@@ -204,7 +204,7 @@ public class MembersController {
             all.setAll(memberDao.findOverview());
             errorLabel.setText("");
         } catch (SQLException e) {
-            errorLabel.setText("Database error: " + e.getMessage());
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
     }
 

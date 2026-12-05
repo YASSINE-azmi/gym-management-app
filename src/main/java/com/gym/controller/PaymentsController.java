@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.dao.PaymentDao;
 import com.gym.model.PaymentDetails;
 import com.gym.util.Forms;
@@ -41,7 +42,7 @@ public class PaymentsController {
         memberColumn.setCellValueFactory(c -> text(c.getValue().memberName()));
         planColumn.setCellValueFactory(c -> text(c.getValue().planName()));
         amountColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().amount())));
-        methodColumn.setCellValueFactory(c -> text(c.getValue().method()));
+        methodColumn.setCellValueFactory(c -> text(I18n.t("method." + c.getValue().method())));
         printButton.disableProperty().bind(table.getSelectionModel().selectedItemProperty().isNull());
 
         LocalDate today = LocalDate.now();
@@ -66,17 +67,17 @@ public class PaymentsController {
         if (from == null || to == null || from.isAfter(to)) {
             table.getItems().clear();
             totalLabel.setText("");
-            showMessage("Choose a valid period: \"From\" must be on or before \"To\".", true);
+            showMessage(I18n.t("payments.badPeriod"), true);
             return;
         }
         try {
             List<PaymentDetails> payments = paymentDao.findBetween(from, to);
             table.setItems(FXCollections.observableArrayList(payments));
             double total = payments.stream().mapToDouble(PaymentDetails::amount).sum();
-            totalLabel.setText(payments.size() + " payment(s), total " + Forms.money(total));
+            totalLabel.setText(I18n.t("payments.total", payments.size(), Forms.money(total)));
             showMessage("", false);
         } catch (SQLException e) {
-            showMessage("Database error: " + e.getMessage(), true);
+            showMessage(I18n.t("error.db", e.getMessage()), true);
         }
     }
 

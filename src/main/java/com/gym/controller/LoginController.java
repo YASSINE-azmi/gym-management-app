@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.util.I18n;
 import com.gym.App;
 import com.gym.dao.AdminDao;
 import com.gym.util.PasswordHasher;
@@ -26,14 +27,14 @@ public class LoginController {
         try {
             firstRun = !adminDao.exists();
         } catch (SQLException e) {
-            showError("Database error: " + e.getMessage());
+            showError(I18n.t("error.db", e.getMessage()));
             submitButton.setDisable(true);
             return;
         }
         confirmField.setVisible(firstRun);
         confirmField.setManaged(firstRun);
-        infoLabel.setText(firstRun ? "First launch: create the admin password." : "Enter the admin password.");
-        submitButton.setText(firstRun ? "Create password" : "Log in");
+        infoLabel.setText(I18n.t(firstRun ? "login.firstRun" : "login.enter"));
+        submitButton.setText(I18n.t(firstRun ? "login.create" : "login.login"));
     }
 
     @FXML
@@ -42,22 +43,22 @@ public class LoginController {
         try {
             if (firstRun) {
                 if (password.length() < PasswordHasher.MIN_LENGTH) {
-                    showError("Password must be at least " + PasswordHasher.MIN_LENGTH + " characters.");
+                    showError(I18n.t("password.tooShort", PasswordHasher.MIN_LENGTH));
                     return;
                 }
                 if (!password.equals(confirmField.getText())) {
-                    showError("Passwords do not match.");
+                    showError(I18n.t("password.mismatch"));
                     return;
                 }
                 adminDao.setPassword(password);
             } else if (!adminDao.checkPassword(password)) {
-                showError("Wrong password.");
+                showError(I18n.t("login.wrong"));
                 passwordField.clear();
                 return;
             }
             App.showMain((Stage) submitButton.getScene().getWindow());
         } catch (SQLException e) {
-            showError("Database error: " + e.getMessage());
+            showError(I18n.t("error.db", e.getMessage()));
         }
     }
 

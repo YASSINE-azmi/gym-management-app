@@ -14,30 +14,30 @@
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.CheckInController" spacing="12">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
-    <Label text="Check-in" styleClass="page-title"/>
+    <Label text="%nav.checkin" styleClass="page-title"/>
 
     <HBox spacing="20" VBox.vgrow="ALWAYS">
         <VBox spacing="8" HBox.hgrow="ALWAYS">
-            <TextField fx:id="searchField" promptText="Search by name or phone, then press Enter"
-                       accessibleText="Search member to check in"/>
+            <TextField fx:id="searchField" promptText="%checkin.search"
+                       accessibleText="%checkin.searchA11y"/>
             <ListView fx:id="memberList" VBox.vgrow="ALWAYS">
-                <placeholder><Label text="No matching members."/></placeholder>
+                <placeholder><Label text="%checkin.noMatch"/></placeholder>
             </ListView>
             <Label fx:id="messageLabel" wrapText="true"/>
-            <Button fx:id="checkInButton" text="Check in" defaultButton="true" maxWidth="Infinity" onAction="#onCheckIn"/>
+            <Button fx:id="checkInButton" text="%checkin.button" defaultButton="true" maxWidth="Infinity" onAction="#onCheckIn"/>
         </VBox>
 
         <VBox spacing="8" prefWidth="330">
             <HBox spacing="8" alignment="CENTER_LEFT">
-                <Label text="Show day" labelFor="$dayPicker"/>
+                <Label text="%checkin.showDay" labelFor="$dayPicker"/>
                 <DatePicker fx:id="dayPicker" prefWidth="150"/>
             </HBox>
             <Label fx:id="todayLabel" style="-fx-font-weight: bold;"/>
             <TableView fx:id="todayTable" VBox.vgrow="ALWAYS">
-                <placeholder><Label text="No check-ins on this day."/></placeholder>
+                <placeholder><Label text="%checkin.noneOnDay"/></placeholder>
                 <columns>
-                    <TableColumn fx:id="timeColumn" text="Date &amp; time" prefWidth="130"/>
-                    <TableColumn fx:id="nameColumn" text="Member" prefWidth="180"/>
+                    <TableColumn fx:id="timeColumn" text="%field.dateTime" prefWidth="130"/>
+                    <TableColumn fx:id="nameColumn" text="%field.member" prefWidth="180"/>
                 </columns>
             </TableView>
         </VBox>
