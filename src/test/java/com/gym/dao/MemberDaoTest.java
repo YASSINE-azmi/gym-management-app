@@ -164,6 +164,21 @@ class MemberDaoTest {
     }
 
     @Test
+    void receiptTotalsAreAsOfEachPayment() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        int s = subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 100, "CASH");
+        payments.insert(new Payment(null, s, 50, LocalDateTime.now().plusMinutes(1), "CARD"));
+
+        var list = payments.findByMember(id); // newest first
+        assertEquals(150, list.get(0).paidToDate());       // second receipt: 100 + 50
+        assertEquals(100, list.get(0).remainingAfter());   // 250 - 150
+        assertEquals(100, list.get(1).paidToDate());       // first receipt, reprinted later: still only 100
+        assertEquals(150, list.get(1).remainingAfter());
+        assertEquals("0633333333", list.get(1).memberPhone());
+        assertEquals(LocalDate.of(2026, 12, 30), list.get(1).endDate());
+    }
+
+    @Test
     void paymentsBetweenIncludesBothEndDays() throws Exception {
         int id = members.insert(member("Omar", "Bennani", "0633333333"));
         int s = subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 0, "CASH");

@@ -14,7 +14,11 @@ import java.util.List;
 public class PaymentDao {
 
     private static final String SELECT_DETAILS = "SELECT pay.id, pay.paid_at, pay.amount, pay.method,"
-            + " m.first_name || ' ' || m.last_name AS member_name, p.name AS plan_name"
+            + " m.first_name || ' ' || m.last_name AS member_name, p.name AS plan_name,"
+            + " m.id AS member_id, m.phone, s.start_date, s.end_date, s.price AS sub_price,"
+            // paid on the subscription up to and including this payment (not later ones): reprints stay correct
+            + " (SELECT ROUND(SUM(p2.amount), 2) FROM payment p2 WHERE p2.subscription_id = pay.subscription_id"
+            + "   AND (p2.paid_at < pay.paid_at OR (p2.paid_at = pay.paid_at AND p2.id <= pay.id))) AS paid_to_date"
             + " FROM payment pay"
             + " JOIN subscription s ON s.id = pay.subscription_id"
             + " JOIN member m ON m.id = s.member_id"
@@ -47,7 +51,9 @@ public class PaymentDao {
                 while (rs.next()) {
                     list.add(new PaymentDetails(rs.getInt("id"), LocalDateTime.parse(rs.getString("paid_at")),
                             rs.getDouble("amount"), rs.getString("method"), rs.getString("member_name"),
-                            rs.getString("plan_name")));
+                            rs.getString("plan_name"), rs.getInt("member_id"), rs.getString("phone"),
+                            LocalDate.parse(rs.getString("start_date")), LocalDate.parse(rs.getString("end_date")),
+                            rs.getDouble("sub_price"), rs.getDouble("paid_to_date")));
                 }
                 return list;
             }

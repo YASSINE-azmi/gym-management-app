@@ -1,6 +1,10 @@
 package com.gym.util;
 
+import java.util.function.Function;
 import javafx.print.PageLayout;
+import javafx.print.PageOrientation;
+import javafx.print.Paper;
+import javafx.print.Printer;
 import javafx.print.PrinterJob;
 import javafx.scene.Scene;
 import javafx.scene.layout.Region;
@@ -23,6 +27,26 @@ public final class Printing {
         node.resize(node.prefWidth(-1), node.prefHeight(-1));
         node.layout();
         return node;
+    }
+
+    /**
+     * Shows the print dialog, then prints one full A4 portrait page on the chosen printer. {@code build} gets that
+     * printer's A4 page (its printable area depends on the printer's margins) and returns the page content sized to it.
+     */
+    public static String printA4(Function<PageLayout, Region> build, Window owner, String sentMessage) {
+        PrinterJob job = PrinterJob.createPrinterJob();
+        if (job == null) {
+            return I18n.t("receipt.noPrinter");
+        }
+        if (!job.showPrintDialog(owner)) {
+            job.cancelJob();
+            return I18n.t("receipt.cancelled");
+        }
+        // after the dialog: the user may have picked another printer
+        PageLayout a4 = job.getPrinter().createPageLayout(Paper.A4, PageOrientation.PORTRAIT, Printer.MarginType.DEFAULT);
+        job.getJobSettings().setPageLayout(a4);
+        boolean ok = job.printPage(a4, build.apply(a4)) && job.endJob();
+        return ok ? sentMessage : I18n.t("receipt.failed");
     }
 
     /**

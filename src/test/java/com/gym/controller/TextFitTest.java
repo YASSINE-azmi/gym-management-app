@@ -95,7 +95,8 @@ class TextFitTest {
     @Test
     void receiptTextIsNotCutOff() throws Exception {
         PaymentDetails payment = new PaymentDetails(1234, LocalDateTime.of(2026, 12, 5, 18, 30), 2500.5, "CARD",
-                "Abdelkarim Benabdellah El Idrissi", "Annuel premium (12 mois)");
+                "Abdelkarim Benabdellah El Idrissi", "Annuel premium tout inclus (12 mois)", 123, "+212 6 12 34 56 78",
+                LocalDate.of(2026, 12, 1), LocalDate.of(2027, 11, 30), 12500.5, 7500.5);
         List<String> cut = onFxThread(() -> {
             List<String> found = new ArrayList<>();
             for (String lang : List.of("en", "fr")) {
