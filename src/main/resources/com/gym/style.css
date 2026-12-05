@@ -1,0 +1,37 @@
+.sidebar {
+    -fx-background-color: #263238;
+    -fx-padding: 16 10 16 10;
+    -fx-pref-width: 190;
+}
+
+.sidebar-title {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 0 12 6;
+}
+
+.sidebar .toggle-button,
+.sidebar .button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #cfd8dc;
+    -fx-alignment: center-left;
+    -fx-max-width: infinity;
+    -fx-padding: 8 10 8 10;
+    -fx-cursor: hand;
+}
+
+.sidebar .toggle-button:hover,
+.sidebar .button:hover {
+    -fx-background-color: #37474f;
+}
+
+.sidebar .toggle-button:selected {
+    -fx-background-color: #1e88e5;
+    -fx-text-fill: white;
+}
+
+.sidebar .toggle-button:focused,
+.sidebar .button:focused {
+    -fx-border-color: #90caf9;
+}

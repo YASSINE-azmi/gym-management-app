@@ -1,10 +1,12 @@
 package com.gym;
 
 import com.gym.dao.Database;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
 import javafx.stage.Stage;
 
 public class App extends Application {
@@ -15,16 +17,30 @@ public class App extends Application {
     }
 
     @Override
-    public void start(Stage stage) throws Exception {
+    public void start(Stage stage) {
+        Scene scene = new Scene(load("login"), 1000, 650);
+        scene.getStylesheets().add(App.class.getResource("style.css").toExternalForm());
         stage.setTitle("Gym Management");
-        stage.setScene(new Scene(FXMLLoader.load(App.class.getResource("view/login.fxml")), 900, 600));
+        stage.setScene(scene);
         stage.show();
     }
 
     /** Called after a successful login. */
     public static void showMain(Stage stage) {
-        // shortcut: placeholder screen, replaced by main.fxml in milestone 3
-        stage.getScene().setRoot(new Label("Welcome, admin"));
+        stage.getScene().setRoot(load("main"));
+    }
+
+    /** Called on log out. */
+    public static void showLogin(Stage stage) {
+        stage.getScene().setRoot(load("login"));
+    }
+
+    private static Parent load(String view) {
+        try {
+            return FXMLLoader.load(App.class.getResource("view/" + view + ".fxml"));
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot load view " + view, e);
+        }
     }
 
     public static void main(String[] args) {
