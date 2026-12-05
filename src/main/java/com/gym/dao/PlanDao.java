@@ -5,8 +5,11 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PlanDao {
 
@@ -20,6 +23,26 @@ public class PlanDao {
                 plans.add(new Plan(rs.getInt("id"), rs.getString("name"), rs.getInt("duration_days"), rs.getDouble("price")));
             }
             return plans;
+        }
+    }
+
+    /**
+     * How many members are currently on each plan: their latest subscription uses that plan and has not ended
+     * before {@code today} (same rule as "active" on the Dashboard). Plans with nobody on them are absent.
+     */
+    public Map<Integer, Integer> activeMembersByPlan(LocalDate today) throws SQLException {
+        String sql = "SELECT s.plan_id, COUNT(*) AS n FROM subscription s"
+                + " WHERE s.id = (SELECT id FROM subscription WHERE member_id = s.member_id ORDER BY end_date DESC, id DESC LIMIT 1)"
+                + " AND s.end_date >= ? GROUP BY s.plan_id";
+        try (Connection c = Database.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, today.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                Map<Integer, Integer> counts = new HashMap<>();
+                while (rs.next()) {
+                    counts.put(rs.getInt("plan_id"), rs.getInt("n"));
+                }
+                return counts;
+            }
         }
     }
 

@@ -4,10 +4,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.gym.App;
 import com.gym.dao.Database;
+import com.gym.dao.MemberDao;
+import com.gym.dao.PlanDao;
+import com.gym.dao.SubscriptionDao;
+import com.gym.model.Member;
+import com.gym.model.Plan;
+import com.gym.model.Subscription;
 import com.gym.model.PaymentDetails;
 import com.gym.util.I18n;
 import com.gym.util.ReceiptPrinter;
 import com.gym.util.Theme;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -18,6 +25,7 @@ import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.IndexedCell;
 import javafx.scene.control.Labeled;
 import javafx.scene.text.Text;
 import org.junit.jupiter.api.AfterAll;
@@ -38,7 +46,7 @@ class TextFitTest {
 
     /** Screens shown in the main window, then dialogs shown at their own preferred size. */
     private static final List<String> SCREENS = List.of("dashboard", "members", "checkin", "plans", "payments", "settings");
-    private static final List<String> DIALOGS = List.of("member-form", "member-details", "subscribe", "payment");
+    private static final List<String> DIALOGS = List.of("member-form", "member-details", "subscribe", "payment", "plan-form");
 
     @TempDir
     static Path dir;
@@ -46,6 +54,10 @@ class TextFitTest {
     @BeforeAll
     static void startFx() throws Exception {
         Database.init("jdbc:sqlite:" + dir.resolve("fit.db"));
+        // a plan with a long name and an active member, so the Plans screen shows a real card
+        int plan = new PlanDao().insert(new Plan(null, "Annuel premium tout inclus (12 mois)", 365, 12500.5));
+        int member = new MemberDao().insert(new Member(null, "Sara", "Alami", "0611111111", null, null, null, LocalDate.now(), null));
+        new SubscriptionDao().create(new Subscription(null, member, plan, LocalDate.now(), LocalDate.now().plusDays(364), 12500.5), 0, "CASH");
         try {
             Platform.startup(() -> { });
         } catch (IllegalStateException alreadyStarted) {
@@ -115,7 +127,10 @@ class TextFitTest {
         if (!node.isVisible()) {
             return;
         }
-        if (node instanceof Labeled labeled && labeled.getText() != null && !labeled.getText().isEmpty()) {
+        // table/list rows hold data (a long name in a narrow column is normal and the column can be widened);
+        // only interface texts are checked: labels, buttons, column headers, tabs
+        if (node instanceof Labeled labeled && !(node instanceof IndexedCell<?>)
+                && labeled.getText() != null && !labeled.getText().isEmpty()) {
             for (Node child : labeled.getChildrenUnmodifiable()) {
                 // the skin's Text node holds what is actually drawn; it differs when JavaFX shortened it
                 // (empty = cell not filled in yet, not a cut: a cut always leaves at least "…")

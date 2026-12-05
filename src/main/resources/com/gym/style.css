@@ -78,6 +78,27 @@
     -fx-max-width: infinity;
 }
 
+.plan-card {
+    -fx-pref-width: 230;
+    -fx-max-width: 230;
+}
+
+.plan-name { /* a Text node: colored with -fx-fill, not -fx-text-fill */
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-fill: -gym-title;
+}
+
+.muted-text { -fx-text-fill: -gym-muted; }
+
+/* scroll area without its own frame, so cards sit directly on the page */
+.plain-scroll,
+.plain-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
 .card-value {
     -fx-font-size: 26px;
     -fx-font-weight: bold;

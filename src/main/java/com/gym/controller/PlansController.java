@@ -1,130 +1,105 @@
 package com.gym.controller;
 
-import com.gym.util.I18n;
 import com.gym.dao.PlanDao;
 import com.gym.model.Plan;
 import com.gym.util.Dialogs;
 import com.gym.util.Forms;
+import com.gym.util.I18n;
 import java.sql.SQLException;
-import javafx.beans.property.SimpleObjectProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.collections.FXCollections;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.TableColumn;
-import javafx.scene.control.TableView;
-import javafx.scene.control.TextField;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
+import javafx.stage.Window;
 
+/** Plans shown as cards: name, duration, price, members on it, with Edit / Delete. */
 public class PlansController {
 
-    @FXML private TableView<Plan> table;
-    @FXML private TableColumn<Plan, String> nameColumn;
-    @FXML private TableColumn<Plan, Integer> durationColumn;
-    @FXML private TableColumn<Plan, String> priceColumn;
-    @FXML private Label formTitle;
-    @FXML private TextField nameField;
-    @FXML private TextField durationField;
-    @FXML private TextField priceField;
     @FXML private Label errorLabel;
-    @FXML private Button deleteButton;
+    @FXML private Label emptyLabel;
+    @FXML private FlowPane cards;
 
     private final PlanDao planDao = new PlanDao();
 
     @FXML
     private void initialize() {
-        nameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
-        durationColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().durationDays()));
-        priceColumn.setCellValueFactory(c -> new SimpleStringProperty(Forms.money(c.getValue().price())));
-        table.getSelectionModel().selectedItemProperty().addListener((obs, old, plan) -> fillForm(plan));
         reload();
-        fillForm(null);
     }
 
     @FXML
-    private void onSave() {
-        Plan selected = table.getSelectionModel().getSelectedItem();
-        String name = nameField.getText().trim();
-        Integer duration = parseInt(durationField.getText());
-        Double price = Forms.parseMoney(priceField.getText());
-
-        if (name.isEmpty() || name.length() > 50) {
-            showError(I18n.t("plans.nameInvalid"));
-        } else if (duration == null || duration <= 0) {
-            showError(I18n.t("plans.durationInvalid"));
-        } else if (price == null || price < 0) {
-            showError(I18n.t("plans.priceInvalid"));
-        } else {
-            try {
-                Plan plan = new Plan(selected == null ? null : selected.id(), name, duration, price);
-                if (selected == null) {
-                    planDao.insert(plan);
-                } else {
-                    planDao.update(plan);
-                }
-                reload();
-                fillForm(null);
-            } catch (SQLException e) {
-                showError(e.getMessage().contains("UNIQUE")
-                        ? I18n.t("plans.nameTaken", name)
-                        : I18n.t("error.db", e.getMessage()));
-            }
+    private void onAdd() {
+        if (Dialogs.<PlanFormController>show(window(), I18n.t("plans.new"), "plan-form", f -> f.setPlan(null),
+                PlanFormController::save)) {
+            reload();
         }
     }
 
-    @FXML
-    private void onNew() {
-        table.getSelectionModel().clearSelection();
-        fillForm(null);
-        nameField.requestFocus();
+    private void onEdit(Plan plan) {
+        if (Dialogs.<PlanFormController>show(window(), I18n.t("plans.edit"), "plan-form", f -> f.setPlan(plan),
+                PlanFormController::save)) {
+            reload();
+        }
     }
 
-    @FXML
-    private void onDelete() {
-        Plan selected = table.getSelectionModel().getSelectedItem();
-        if (selected == null) {
-            return;
-        }
-        if (!Dialogs.confirm(I18n.t("plans.confirmDelete", selected.name()))) {
+    private void onDelete(Plan plan) {
+        if (!Dialogs.confirm(I18n.t("plans.confirmDelete", plan.name()))) {
             return;
         }
         try {
-            planDao.delete(selected.id());
+            planDao.delete(plan.id());
             reload();
-            fillForm(null);
         } catch (SQLException e) {
-            showError(e.getMessage().contains("FOREIGN KEY")
+            errorLabel.setText(e.getMessage().contains("FOREIGN KEY")
                     ? I18n.t("plans.inUse")
                     : I18n.t("error.db", e.getMessage()));
         }
     }
 
     private void reload() {
-        try {
-            table.setItems(FXCollections.observableArrayList(planDao.findAll()));
-        } catch (SQLException e) {
-            showError(I18n.t("error.db", e.getMessage()));
-        }
-    }
-
-    private void fillForm(Plan plan) {
-        formTitle.setText(I18n.t(plan == null ? "plans.new" : "plans.edit"));
-        nameField.setText(plan == null ? "" : plan.name());
-        durationField.setText(plan == null ? "" : String.valueOf(plan.durationDays()));
-        priceField.setText(plan == null ? "" : "%.2f".formatted(plan.price()).replace(',', '.'));
-        deleteButton.setDisable(plan == null);
         errorLabel.setText("");
-    }
-
-    private void showError(String message) {
-        errorLabel.setText(message);
-    }
-
-    private static Integer parseInt(String text) {
         try {
-            return Integer.parseInt(text.trim());
-        } catch (NumberFormatException e) {
-            return null;
+            List<Plan> plans = planDao.findAll();
+            Map<Integer, Integer> active = planDao.activeMembersByPlan(LocalDate.now());
+            cards.getChildren().setAll(plans.stream().map(p -> card(p, active.getOrDefault(p.id(), 0))).toList());
+            emptyLabel.setVisible(plans.isEmpty());
+            emptyLabel.setManaged(plans.isEmpty());
+        } catch (SQLException e) {
+            errorLabel.setText(I18n.t("error.db", e.getMessage()));
         }
+    }
+
+    private VBox card(Plan plan, int activeMembers) {
+        // a Text (not a Label) so long names wrap onto as many lines as needed: a wrapping Label in a card
+        // only gets one line of height and is cut with "…"
+        Text name = new Text(plan.name());
+        name.getStyleClass().add("plan-name");
+        name.setWrappingWidth(198);
+
+        Label price = new Label(Forms.money(plan.price()));
+        price.getStyleClass().add("card-value");
+
+        Label duration = new Label(I18n.t("plans.days", plan.durationDays()));
+        Label members = new Label(I18n.t("plans.activeMembers", activeMembers));
+        members.getStyleClass().add("muted-text");
+
+        Button edit = new Button(I18n.t("action.edit"));
+        edit.setOnAction(e -> onEdit(plan));
+        Button delete = new Button(I18n.t("action.delete"));
+        delete.setOnAction(e -> onDelete(plan)); // a plan with any subscription (even expired) is refused with a message
+
+        VBox card = new VBox(6, name, price, duration, members, new HBox(8, edit, delete));
+        card.getStyleClass().addAll("card", "plan-card");
+        card.setAccessibleText(plan.name());
+        return card;
+    }
+
+    private Window window() {
+        return cards.getScene().getWindow();
     }
 }

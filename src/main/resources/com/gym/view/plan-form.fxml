@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.PlanFormController" spacing="8" prefWidth="380">
+    <GridPane hgap="10" vgap="8">
+        <columnConstraints>
+            <ColumnConstraints minWidth="-Infinity"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label text="%field.name" labelFor="$nameField" GridPane.rowIndex="0"/>
+        <TextField fx:id="nameField" promptText="%plans.nameHint" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+        <Label text="%field.durationDays" labelFor="$durationField" GridPane.rowIndex="1"/>
+        <TextField fx:id="durationField" promptText="%plans.durationHint" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+        <Label text="%field.price" labelFor="$priceField" GridPane.rowIndex="2"/>
+        <TextField fx:id="priceField" promptText="%plans.priceHint" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    </GridPane>
+    <!-- fixed room for up to 3 lines: a dialog does not grow by itself when an error appears -->
+    <Label fx:id="errorLabel" styleClass="error-text" wrapText="true" minHeight="54" prefHeight="54" maxWidth="Infinity" alignment="TOP_LEFT"/>
+</VBox>
