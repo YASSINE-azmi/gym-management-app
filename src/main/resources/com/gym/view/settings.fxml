@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.SettingsController" spacing="12">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <Label text="Settings" styleClass="page-title"/>
+
+    <VBox spacing="8" maxWidth="320">
+        <Label text="Change admin password" style="-fx-font-weight: bold;"/>
+        <Label text="Current password" labelFor="$currentField"/>
+        <PasswordField fx:id="currentField"/>
+        <Label text="New password" labelFor="$newField"/>
+        <PasswordField fx:id="newField"/>
+        <Label text="Confirm new password" labelFor="$confirmField"/>
+        <PasswordField fx:id="confirmField"/>
+        <Label fx:id="messageLabel" wrapText="true"/>
+        <Button text="Change password" defaultButton="true" onAction="#onChangePassword"/>
+    </VBox>
+</VBox>

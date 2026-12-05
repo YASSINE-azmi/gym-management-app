@@ -6,23 +6,42 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 public class PaymentDao {
 
+    private static final String SELECT_DETAILS = "SELECT pay.id, pay.paid_at, pay.amount, pay.method,"
+            + " m.first_name || ' ' || m.last_name AS member_name, p.name AS plan_name"
+            + " FROM payment pay"
+            + " JOIN subscription s ON s.id = pay.subscription_id"
+            + " JOIN member m ON m.id = s.member_id"
+            + " JOIN plan p ON p.id = s.plan_id ";
+
     /** All payments of one member, newest first. */
     public List<PaymentDetails> findByMember(int memberId) throws SQLException {
-        String sql = "SELECT pay.id, pay.paid_at, pay.amount, pay.method,"
-                + " m.first_name || ' ' || m.last_name AS member_name, p.name AS plan_name"
-                + " FROM payment pay"
-                + " JOIN subscription s ON s.id = pay.subscription_id"
-                + " JOIN member m ON m.id = s.member_id"
-                + " JOIN plan p ON p.id = s.plan_id"
-                + " WHERE s.member_id = ? ORDER BY pay.paid_at DESC, pay.id DESC";
+        return query(SELECT_DETAILS + "WHERE s.member_id = ? ORDER BY pay.paid_at DESC, pay.id DESC",
+                ps -> ps.setInt(1, memberId));
+    }
+
+    /** All payments from {@code from} to {@code to} (both days included), newest first. */
+    public List<PaymentDetails> findBetween(LocalDate from, LocalDate to) throws SQLException {
+        return query(SELECT_DETAILS + "WHERE pay.paid_at >= ? AND pay.paid_at < ? ORDER BY pay.paid_at DESC, pay.id DESC",
+                ps -> {
+                    ps.setString(1, from.toString());
+                    ps.setString(2, to.plusDays(1).toString());
+                });
+    }
+
+    private interface Binder {
+        void bind(PreparedStatement ps) throws SQLException;
+    }
+
+    private static List<PaymentDetails> query(String sql, Binder binder) throws SQLException {
         try (Connection c = Database.connect(); PreparedStatement ps = c.prepareStatement(sql)) {
-            ps.setInt(1, memberId);
+            binder.bind(ps);
             try (ResultSet rs = ps.executeQuery()) {
                 List<PaymentDetails> list = new ArrayList<>();
                 while (rs.next()) {

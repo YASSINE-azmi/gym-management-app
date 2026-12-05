@@ -2,13 +2,20 @@ package com.gym.controller;
 
 import com.gym.dao.MemberDao;
 import com.gym.dao.SubscriptionDao;
+import com.gym.model.Member;
 import com.gym.model.MemberOverview;
 import com.gym.model.UnpaidSubscription;
+import com.gym.util.CsvExporter;
 import com.gym.util.Dialogs;
 import com.gym.util.Forms;
 import com.gym.util.SubscriptionRules;
+import java.io.File;
+import java.io.IOException;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -21,6 +28,7 @@ import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.stage.FileChooser;
 import javafx.stage.Window;
 
 public class MembersController {
@@ -143,6 +151,38 @@ public class MembersController {
                 p -> p.setSubscription(selected.member().fullName(), unpaid.get()), PaymentController::save)) {
             reload();
         }
+    }
+
+    /** Exports the rows currently shown (search filter applied). */
+    @FXML
+    private void onExport() {
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Export members");
+        chooser.setInitialFileName("members-" + LocalDate.now() + ".csv");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("CSV file", "*.csv"));
+        File file = chooser.showSaveDialog(window());
+        if (file == null) {
+            return;
+        }
+        LocalDate today = LocalDate.now();
+        List<List<String>> lines = rows.stream().map(r -> {
+            Member m = r.member();
+            return Arrays.asList(m.lastName(), m.firstName(), CsvExporter.asText(m.phone()), m.email(),
+                    str(m.birthDate()), m.gender(), str(m.joinDate()), r.planName(), str(r.endDate()),
+                    SubscriptionRules.status(r.endDate(), today).toString(),
+                    String.format(Locale.ROOT, "%.2f", r.balanceDue()));
+        }).toList();
+        try {
+            CsvExporter.write(file.toPath(), List.of("Last name", "First name", "Phone", "Email", "Birth date",
+                    "Gender", "Join date", "Plan", "Ends on", "Status", "Balance due"), lines);
+            Dialogs.info(lines.size() + " member(s) exported to\n" + file);
+        } catch (IOException e) {
+            errorLabel.setText("Could not write the file: " + e.getMessage());
+        }
+    }
+
+    private static String str(Object value) {
+        return value == null ? null : value.toString();
     }
 
     private void reload() {

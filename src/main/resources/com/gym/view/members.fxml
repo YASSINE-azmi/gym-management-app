@@ -24,6 +24,7 @@
         <Button fx:id="deleteButton" text="Delete" onAction="#onDelete"/>
         <Button fx:id="subscribeButton" text="Subscribe / Renew" onAction="#onSubscribe"/>
         <Button fx:id="payButton" text="Add payment" onAction="#onPay"/>
+        <Button text="Export CSV" onAction="#onExport"/>
     </HBox>
 
     <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>

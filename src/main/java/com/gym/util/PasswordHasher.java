@@ -10,6 +10,8 @@ import javax.crypto.spec.PBEKeySpec;
 /** PBKDF2-HMAC-SHA256 password hashing with a random salt (JDK only). */
 public final class PasswordHasher {
 
+    public static final int MIN_LENGTH = 6;
+
     private static final int ITERATIONS = 210_000; // OWASP recommendation for PBKDF2-SHA256
     private static final int KEY_BITS = 256;
 

@@ -137,6 +137,19 @@ class MemberDaoTest {
     }
 
     @Test
+    void paymentsBetweenIncludesBothEndDays() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        int s = subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 0, "CASH");
+        payments.insert(new Payment(null, s, 10, LocalDateTime.of(2026, 11, 30, 23, 59, 59), "CASH")); // day before
+        payments.insert(new Payment(null, s, 20, LocalDateTime.of(2026, 12, 1, 0, 0, 0), "CASH"));
+        payments.insert(new Payment(null, s, 30, LocalDateTime.of(2026, 12, 5, 23, 59, 59), "CARD"));
+        payments.insert(new Payment(null, s, 40, LocalDateTime.of(2026, 12, 6, 0, 0, 0), "CASH"));     // day after
+
+        var found = payments.findBetween(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 5));
+        assertEquals(List.of(30.0, 20.0), found.stream().map(p -> p.amount()).toList()); // newest first
+    }
+
+    @Test
     void deleteCascadesToSubscriptionsPaymentsAndVisits() throws Exception {
         int id = members.insert(member("Omar", "Bennani", "0633333333"));
         subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 250, "CASH");

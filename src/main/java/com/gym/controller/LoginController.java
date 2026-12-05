@@ -2,6 +2,7 @@ package com.gym.controller;
 
 import com.gym.App;
 import com.gym.dao.AdminDao;
+import com.gym.util.PasswordHasher;
 import java.sql.SQLException;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -10,8 +11,6 @@ import javafx.scene.control.PasswordField;
 import javafx.stage.Stage;
 
 public class LoginController {
-
-    private static final int MIN_LENGTH = 6;
 
     @FXML private Label infoLabel;
     @FXML private PasswordField passwordField;
@@ -42,8 +41,8 @@ public class LoginController {
         String password = passwordField.getText();
         try {
             if (firstRun) {
-                if (password.length() < MIN_LENGTH) {
-                    showError("Password must be at least " + MIN_LENGTH + " characters.");
+                if (password.length() < PasswordHasher.MIN_LENGTH) {
+                    showError("Password must be at least " + PasswordHasher.MIN_LENGTH + " characters.");
                     return;
                 }
                 if (!password.equals(confirmField.getText())) {
