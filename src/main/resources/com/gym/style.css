@@ -3,6 +3,22 @@
     -fx-font-weight: bold;
 }
 
+.card {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e0e0e0;
+    -fx-border-radius: 8;
+    -fx-padding: 14 16 14 16;
+    -fx-spacing: 4;
+    -fx-max-width: infinity;
+}
+
+.card-value {
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1e88e5;
+}
+
 .sidebar {
     -fx-background-color: #263238;
     -fx-padding: 16 10 16 10;
