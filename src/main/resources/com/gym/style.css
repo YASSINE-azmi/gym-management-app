@@ -1,3 +1,8 @@
+.page-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
 .sidebar {
     -fx-background-color: #263238;
     -fx-padding: 16 10 16 10;
