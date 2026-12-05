@@ -6,6 +6,7 @@ import com.gym.dao.SubscriptionDao;
 import com.gym.model.Attendance;
 import com.gym.model.Member;
 import com.gym.model.MemberOverview;
+import com.gym.model.MemberStatus;
 import com.gym.model.PaymentDetails;
 import com.gym.model.SubscriptionSummary;
 import com.gym.util.Forms;
@@ -82,7 +83,9 @@ public class MemberDetailsController {
         genderLabel.setText(orDash(m.gender()));
         joinLabel.setText(m.joinDate().toString());
         notesLabel.setText(orDash(m.notes()));
-        statusLabel.setText(SubscriptionRules.status(overview.endDate(), LocalDate.now()).toString());
+        MemberStatus status = SubscriptionRules.status(overview.endDate(), LocalDate.now());
+        statusLabel.setText(status.toString());
+        statusLabel.getStyleClass().add(status.cssClass());
         balanceLabel.setText(Forms.money(overview.balanceDue()));
 
         try {

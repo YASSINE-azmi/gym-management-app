@@ -5,6 +5,7 @@ import com.gym.dao.SubscriptionDao;
 import com.gym.model.MemberOverview;
 import com.gym.model.Plan;
 import com.gym.model.Subscription;
+import com.gym.util.Dialogs;
 import com.gym.util.Forms;
 import com.gym.util.SubscriptionRules;
 import java.sql.SQLException;
@@ -29,6 +30,7 @@ public class SubscribeController {
 
     private final SubscriptionDao subscriptionDao = new SubscriptionDao();
     private int memberId;
+    private LocalDate latestEnd;
 
     @FXML
     private void initialize() {
@@ -63,6 +65,7 @@ public class SubscribeController {
 
     public void setMember(MemberOverview member) {
         memberId = member.member().id();
+        latestEnd = member.endDate();
         memberLabel.setText(member.member().fullName());
         startPicker.setValue(SubscriptionRules.renewStart(member.endDate(), LocalDate.now()));
         if (!planCombo.getItems().isEmpty()) {
@@ -88,6 +91,12 @@ public class SubscribeController {
         }
         if (amount == null || amount < 0 || amount > plan.price()) {
             return error("Paid now must be between 0 and " + Forms.money(plan.price()) + ".");
+        }
+        if (latestEnd != null && !start.isAfter(latestEnd)
+                && !Dialogs.confirm("The current subscription runs until " + latestEnd
+                        + ".\nThe new one starts on " + start + ", so both overlap and the member pays twice for those days."
+                        + "\nSave anyway?")) {
+            return error("Choose a start date after " + latestEnd + ", or confirm the overlap.");
         }
         try {
             subscriptionDao.create(new Subscription(null, memberId, plan.id(), start,

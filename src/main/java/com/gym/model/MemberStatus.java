@@ -16,4 +16,9 @@ public enum MemberStatus {
     public String toString() {
         return label;
     }
+
+    /** CSS class used to color this status, e.g. "status-expiring-soon" (defined in style.css). */
+    public String cssClass() {
+        return "status-" + name().toLowerCase().replace('_', '-');
+    }
 }

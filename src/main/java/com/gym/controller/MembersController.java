@@ -4,6 +4,7 @@ import com.gym.dao.MemberDao;
 import com.gym.dao.SubscriptionDao;
 import com.gym.model.Member;
 import com.gym.model.MemberOverview;
+import com.gym.model.MemberStatus;
 import com.gym.model.UnpaidSubscription;
 import com.gym.util.CsvExporter;
 import com.gym.util.Dialogs;
@@ -17,6 +18,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -24,6 +26,7 @@ import javafx.collections.transformation.FilteredList;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
@@ -45,7 +48,7 @@ public class MembersController {
     @FXML private TableColumn<MemberOverview, String> phoneColumn;
     @FXML private TableColumn<MemberOverview, String> planColumn;
     @FXML private TableColumn<MemberOverview, String> endColumn;
-    @FXML private TableColumn<MemberOverview, String> statusColumn;
+    @FXML private TableColumn<MemberOverview, MemberStatus> statusColumn;
     @FXML private TableColumn<MemberOverview, String> dueColumn;
 
     private final MemberDao memberDao = new MemberDao();
@@ -59,7 +62,18 @@ public class MembersController {
         phoneColumn.setCellValueFactory(c -> text(c.getValue().member().phone()));
         planColumn.setCellValueFactory(c -> text(c.getValue().planName()));
         endColumn.setCellValueFactory(c -> text(c.getValue().endDate()));
-        statusColumn.setCellValueFactory(c -> text(SubscriptionRules.status(c.getValue().endDate(), LocalDate.now())));
+        statusColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(SubscriptionRules.status(c.getValue().endDate(), LocalDate.now())));
+        statusColumn.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(MemberStatus status, boolean empty) {
+                super.updateItem(status, empty);
+                getStyleClass().removeIf(c -> c.startsWith("status-")); // cells are reused between rows
+                setText(empty || status == null ? null : status.toString());
+                if (!empty && status != null) {
+                    getStyleClass().add(status.cssClass());
+                }
+            }
+        });
         dueColumn.setCellValueFactory(c -> text(Forms.money(c.getValue().balanceDue())));
 
         // shortcut: search filters in memory, fine for a few thousand members; move to SQL LIKE if it gets slow

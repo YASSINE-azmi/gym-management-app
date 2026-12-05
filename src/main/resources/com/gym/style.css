@@ -1,6 +1,42 @@
+.root {
+    -fx-font-family: "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #f5f7fa;
+}
+
 .page-title {
     -fx-font-size: 20px;
     -fx-font-weight: bold;
+    -fx-text-fill: #263238;
+}
+
+/* Main action of each screen/dialog (Save, Check in, OK, Log in) */
+.button:default {
+    -fx-background-color: #1e88e5;
+    -fx-text-fill: white;
+    -fx-background-radius: 4;
+}
+
+.button:default:hover {
+    -fx-background-color: #1565c0;
+}
+
+.table-view .column-header .label {
+    -fx-font-weight: bold;
+}
+
+/* Member status colors (see MemberStatus.cssClass) */
+.status-active { -fx-text-fill: #2e7d32; -fx-font-weight: bold; }
+.status-expiring-soon { -fx-text-fill: #ef6c00; -fx-font-weight: bold; }
+.status-expired { -fx-text-fill: #c62828; -fx-font-weight: bold; }
+.status-none { -fx-text-fill: #757575; }
+
+/* keep status text readable on the blue selected row */
+.table-row-cell:selected .status-active,
+.table-row-cell:selected .status-expiring-soon,
+.table-row-cell:selected .status-expired,
+.table-row-cell:selected .status-none {
+    -fx-text-fill: white;
 }
 
 .card {
