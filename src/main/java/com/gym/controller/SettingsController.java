@@ -5,14 +5,24 @@ import com.gym.util.Theme;
 import com.gym.App;
 import com.gym.dao.AdminDao;
 import com.gym.dao.SettingDao;
+import com.gym.util.BackupService;
+import com.gym.util.Forms;
 import com.gym.util.PasswordHasher;
+import com.gym.util.Reminders;
 import com.gym.util.WhatsApp;
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import javafx.fxml.FXML;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
@@ -27,12 +37,17 @@ public class SettingsController {
     @FXML private ComboBox<String> themeCombo;
     @FXML private TextField countryCodeField;
     @FXML private Label countryCodeMessage;
+    @FXML private Label backupDirLabel;
+    @FXML private Label lastBackupLabel;
+    @FXML private Label backupMessage;
 
     private final AdminDao adminDao = new AdminDao();
+    private final BackupService backups = new BackupService(new SettingDao(), App.DEFAULT_BACKUP_DIR);
 
     @FXML
     private void initialize() {
         dataFileLabel.setText(App.DATA_FILE.toString());
+        showBackupInfo();
 
         languageCombo.getItems().setAll("en", "fr");
         languageCombo.setConverter(new StringConverter<>() {
@@ -70,6 +85,63 @@ public class SettingsController {
             show(I18n.t("error.db", e.getMessage()), true);
         }
         countryCodeField.textProperty().addListener((obs, old, code) -> changeCountryCode(code.trim()));
+    }
+
+    private void showBackupInfo() {
+        try {
+            backupDirLabel.setText(I18n.t("backup.folder", backups.dir()));
+            LocalDateTime last = backups.lastBackup();
+            lastBackupLabel.setText(last == null ? I18n.t("backup.lastNever")
+                    : I18n.t("backup.last", Forms.dateTime(last), Reminders.lastReminded(last, LocalDate.now())));
+        } catch (SQLException e) {
+            backupDirLabel.setText(I18n.t("error.db", e.getMessage()));
+        }
+    }
+
+    @FXML
+    private void onBackupNow() {
+        try {
+            Path file = backups.backupNow(LocalDateTime.now());
+            backupMessage.setText(I18n.t("backup.done", file));
+            Theme.mark(backupMessage, false);
+        } catch (SQLException | IOException e) {
+            backupMessage.setText(I18n.t("backup.failed", e.getMessage()));
+            Theme.mark(backupMessage, true);
+        }
+        showBackupInfo();
+    }
+
+    /** After choosing a folder a backup is made right away, which proves the folder can be written to. */
+    @FXML
+    private void onChooseFolder() {
+        DirectoryChooser chooser = new DirectoryChooser();
+        chooser.setTitle(I18n.t("backup.chooseFolder"));
+        try {
+            if (Files.isDirectory(backups.dir())) {
+                chooser.setInitialDirectory(backups.dir().toFile());
+            }
+            File chosen = chooser.showDialog(backupDirLabel.getScene().getWindow());
+            if (chosen == null) {
+                return;
+            }
+            backups.setDir(chosen.toPath());
+        } catch (SQLException e) {
+            backupMessage.setText(I18n.t("error.db", e.getMessage()));
+            Theme.mark(backupMessage, true);
+            return;
+        }
+        onBackupNow();
+    }
+
+    @FXML
+    private void onOpenFolder() {
+        try {
+            Files.createDirectories(backups.dir());
+            App.openLink(backups.dir().toUri().toString());
+        } catch (SQLException | IOException e) {
+            backupMessage.setText(I18n.t("backup.failed", e.getMessage()));
+            Theme.mark(backupMessage, true);
+        }
     }
 
     /** Saved as soon as it is valid, so there is no Save button to forget. */

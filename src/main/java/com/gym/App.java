@@ -3,12 +3,15 @@ package com.gym;
 import com.gym.controller.MainController;
 import com.gym.dao.Database;
 import com.gym.dao.SettingDao;
+import com.gym.util.BackupService;
 import com.gym.util.I18n;
 import com.gym.util.Theme;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
 import javafx.application.Application;
 import javafx.application.HostServices;
 import javafx.fxml.FXMLLoader;
@@ -25,10 +28,25 @@ public class App extends Application {
     @Override
     public void init() throws Exception {
         Files.createDirectories(DATA_FILE.getParent());
-        Database.init("jdbc:sqlite:" + DATA_FILE, DATA_FILE.getParent().resolve("backups"));
+        Database.init("jdbc:sqlite:" + DATA_FILE, DEFAULT_BACKUP_DIR);
         SettingDao settings = new SettingDao();
         I18n.setLanguage(settings.get("language", I18n.DEFAULT_LANGUAGE));
         Theme.set(settings.get("theme", Theme.LIGHT));
+        try {
+            new BackupService(settings, DEFAULT_BACKUP_DIR).runIfDue(LocalDateTime.now());
+        } catch (SQLException | IOException e) {
+            backupError = e.getMessage(); // e.g. USB key unplugged: never block startup, the Dashboard shows it
+        }
+    }
+
+    /** Default folder for daily backups (changeable in Settings). Pre-upgrade copies always go here too. */
+    public static final Path DEFAULT_BACKUP_DIR = DATA_FILE.getParent().resolve("backups");
+
+    private static String backupError;
+
+    /** Why today's automatic backup failed, or null if it worked or was not due. */
+    public static String backupError() {
+        return backupError;
     }
 
     private static HostServices hostServices;

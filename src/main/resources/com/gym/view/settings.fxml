@@ -5,11 +5,16 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.SettingsController" spacing="12">
+<!-- ScrollPane: Settings is taller than a small window now that backups were added -->
+<ScrollPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.SettingsController"
+            fitToWidth="true" styleClass="plain-scroll">
+<VBox spacing="12">
     <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
 
     <Label text="%nav.settings" styleClass="page-title"/>
@@ -33,6 +38,20 @@
         <Label text="%settings.countryCodeHint" wrapText="true" styleClass="muted-text"/>
     </VBox>
 
+    <VBox spacing="6">
+        <padding><Insets top="16"/></padding>
+        <Label text="%backup.title" style="-fx-font-weight: bold;"/>
+        <Label text="%backup.hint" wrapText="true" styleClass="muted-text"/>
+        <Label fx:id="backupDirLabel" wrapText="true"/>
+        <Label fx:id="lastBackupLabel" wrapText="true"/>
+        <FlowPane hgap="8" vgap="8">
+            <Button text="%backup.now" onAction="#onBackupNow"/>
+            <Button text="%backup.chooseFolder" onAction="#onChooseFolder"/>
+            <Button text="%backup.openFolder" onAction="#onOpenFolder"/>
+        </FlowPane>
+        <Label fx:id="backupMessage" wrapText="true"/>
+    </VBox>
+
     <VBox spacing="8" maxWidth="320">
         <padding><Insets top="16"/></padding>
         <Label text="%settings.changeTitle" style="-fx-font-weight: bold;"/>
@@ -53,3 +72,4 @@
         <Label text="%settings.backupHint" wrapText="true"/>
     </VBox>
 </VBox>
+</ScrollPane>

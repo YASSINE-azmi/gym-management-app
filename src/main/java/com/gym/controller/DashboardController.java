@@ -1,5 +1,6 @@
 package com.gym.controller;
 
+import com.gym.App;
 import com.gym.util.I18n;
 import com.gym.dao.AttendanceDao;
 import com.gym.dao.MemberDao;
@@ -47,6 +48,9 @@ public class DashboardController {
     @FXML
     private void initialize() {
         LocalDate today = LocalDate.now();
+        if (App.backupError() != null) { // shown first thing: a backup that silently stopped is how data gets lost
+            errorLabel.setText(I18n.t("backup.autoFailed", App.backupError()));
+        }
         nameColumn.setCellValueFactory(c -> text(c.getValue().member().fullName()));
         phoneColumn.setCellValueFactory(c -> text(c.getValue().member().phone()));
         planColumn.setCellValueFactory(c -> text(c.getValue().planName()));
