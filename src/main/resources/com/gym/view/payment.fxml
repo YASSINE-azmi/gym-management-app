@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+
+<GridPane xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.PaymentController"
+          hgap="10" vgap="8" prefWidth="420">
+    <columnConstraints>
+        <ColumnConstraints minWidth="-Infinity"/>
+        <ColumnConstraints hgrow="ALWAYS"/>
+    </columnConstraints>
+    <Label text="Member" GridPane.rowIndex="0"/>
+    <Label fx:id="memberLabel" style="-fx-font-weight: bold;" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+    <Label text="For" GridPane.rowIndex="1"/>
+    <Label fx:id="subscriptionLabel" wrapText="true" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+    <Label text="Remaining" GridPane.rowIndex="2"/>
+    <Label fx:id="remainingLabel" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+    <Label text="Amount *" labelFor="$amountField" GridPane.rowIndex="3"/>
+    <TextField fx:id="amountField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+    <Label text="Method" labelFor="$methodCombo" GridPane.rowIndex="4"/>
+    <ComboBox fx:id="methodCombo" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"
+           GridPane.rowIndex="5" GridPane.columnSpan="2"/>
+</GridPane>

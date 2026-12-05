@@ -1,0 +1,134 @@
+package com.gym.dao;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.gym.model.Member;
+import com.gym.model.MemberOverview;
+import com.gym.model.Payment;
+import com.gym.model.Plan;
+import com.gym.model.Subscription;
+import com.gym.model.UnpaidSubscription;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Members, subscriptions and payments together, since the overview query joins all three. */
+class MemberDaoTest {
+
+    private final MemberDao members = new MemberDao();
+    private final SubscriptionDao subscriptions = new SubscriptionDao();
+    private final PaymentDao payments = new PaymentDao();
+    private int planId;
+
+    @BeforeEach
+    void setUp(@TempDir Path dir) throws Exception {
+        Database.init("jdbc:sqlite:" + dir.resolve("test.db"));
+        planId = new PlanDao().insert(new Plan(null, "Monthly", 30, 250));
+    }
+
+    private static Member member(String first, String last, String phone) {
+        return new Member(null, first, last, phone, null, null, null, LocalDate.of(2026, 12, 1), null);
+    }
+
+    private Subscription sub(int memberId, LocalDate start, LocalDate end) {
+        return new Subscription(null, memberId, planId, start, end, 250);
+    }
+
+    @Test
+    void insertUpdateAndOverviewWithoutSubscription() throws Exception {
+        int id = members.insert(member("Sara", "Alami", "0611111111"));
+        members.update(new Member(id, "Sara", "Alami", "0622222222", "sara@mail.com",
+                LocalDate.of(2000, 1, 2), "F", LocalDate.of(2026, 12, 1), "note"));
+
+        MemberOverview row = members.findOverview().get(0);
+        assertEquals(new Member(id, "Sara", "Alami", "0622222222", "sara@mail.com",
+                LocalDate.of(2000, 1, 2), "F", LocalDate.of(2026, 12, 1), "note"), row.member());
+        assertNull(row.planName());
+        assertNull(row.endDate());
+        assertEquals(0, row.balanceDue());
+    }
+
+    @Test
+    void duplicatePhoneIsRejected() throws Exception {
+        members.insert(member("A", "One", "0600000000"));
+        SQLException e = assertThrows(SQLException.class, () -> members.insert(member("B", "Two", "0600000000")));
+        assertTrue(e.getMessage().contains("UNIQUE"), e.getMessage());
+    }
+
+    @Test
+    void overviewShowsLatestSubscriptionAndTotalBalance() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        subscriptions.create(sub(id, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)), 250, "CASH");
+        subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 100, "CARD");
+
+        MemberOverview row = members.findOverview().get(0);
+        assertEquals("Monthly", row.planName());
+        assertEquals(LocalDate.of(2026, 12, 30), row.endDate());
+        assertEquals(150, row.balanceDue());
+    }
+
+    @Test
+    void zeroFirstPaymentSavesNoPaymentRow() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 0, "CASH");
+        assertEquals(0, count("payment"));
+        assertEquals(250, members.findOverview().get(0).balanceDue());
+    }
+
+    @Test
+    void failedPaymentRollsBackTheSubscription() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        // 'CHEQUE' breaks the payment CHECK constraint, so the subscription must not be saved either
+        assertThrows(SQLException.class, () ->
+                subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 50, "CHEQUE"));
+        assertEquals(0, count("subscription"));
+    }
+
+    @Test
+    void paymentsGoToOldestUnpaidSubscription() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        int nov = subscriptions.create(sub(id, LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30)), 200, "CASH");
+        int dec = subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 0, "CASH");
+
+        UnpaidSubscription first = subscriptions.findOldestUnpaid(id).orElseThrow();
+        assertEquals(nov, first.subscriptionId());
+        assertEquals(50, first.remaining());
+
+        payments.insert(new Payment(null, nov, 50, LocalDateTime.now(), "CASH"));
+        assertEquals(dec, subscriptions.findOldestUnpaid(id).orElseThrow().subscriptionId());
+
+        payments.insert(new Payment(null, dec, 250, LocalDateTime.now(), "CARD"));
+        assertTrue(subscriptions.findOldestUnpaid(id).isEmpty());
+        assertEquals(0, members.findOverview().get(0).balanceDue());
+    }
+
+    @Test
+    void deleteCascadesToSubscriptionsPaymentsAndVisits() throws Exception {
+        int id = members.insert(member("Omar", "Bennani", "0633333333"));
+        subscriptions.create(sub(id, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 30)), 250, "CASH");
+        try (Connection c = Database.connect(); Statement st = c.createStatement()) {
+            st.execute("INSERT INTO attendance(member_id, checked_in_at) VALUES (" + id + ", '2026-12-05T10:00:00')");
+        }
+        members.delete(id);
+        assertEquals(List.of(), members.findOverview());
+        assertEquals(0, count("subscription") + count("payment") + count("attendance"));
+    }
+
+    private static int count(String table) throws SQLException {
+        try (Connection c = Database.connect(); Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT COUNT(*) FROM " + table)) {
+            return rs.getInt(1);
+        }
+    }
+}

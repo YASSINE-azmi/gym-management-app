@@ -25,7 +25,7 @@ Used by **one administrator** on **one Windows PC**.
 1. **Login** — first launch: admin creates a password. Later launches: password required. Password can be changed in Settings.
 2. **Members** — add / edit / delete / search (name, phone). Status shown: *Active*, *Expiring soon* (≤ 7 days), *Expired*.
 3. **Plans** — CRUD of membership plans: name, duration (days), price.
-4. **Subscriptions** — assign a plan to a member; `end_date = start_date + duration`. Renew starts the day after the current end date, or today if already expired. Full history kept.
+4. **Subscriptions** — assign a plan to a member; `end_date = start_date + duration − 1` (last valid day, inclusive). Renew starts the day after the current end date, or today if already expired. Full history kept.
 5. **Payments** — amount, date, method (Cash / Card), linked to a subscription. Shows paid and remaining amounts.
 6. **Attendance** — search member → "Check in". Warns if subscription expired. Visit history per member.
 7. **Dashboard** — active members, revenue this month, expiring this week, today's check-ins; revenue-per-month bar chart; members-per-plan pie chart; list of members expiring soon.
@@ -243,13 +243,13 @@ Members ──► Add/Edit member (dialog)
 
 | Rule | Definition |
 |---|---|
-| End date | `start_date + plan.duration_days` |
+| End date | `start_date + plan.duration_days − 1` (inclusive: 30-day plan from Dec 1 ends Dec 30) |
 | Renew start | if latest `end_date` ≥ today → `end_date + 1 day`; else → today |
 | Status ACTIVE | latest `end_date` ≥ today + 8 days |
 | Status EXPIRING_SOON | today ≤ latest `end_date` ≤ today + 7 days |
 | Status EXPIRED | latest `end_date` < today |
 | Status NONE | member never subscribed |
-| Remaining to pay | `subscription.price − SUM(payment.amount)` |
+| Remaining to pay | `subscription.price − SUM(payment.amount)`; new payments go to the oldest unpaid subscription |
 | Check-in allowed | always recorded; shows a warning if status is EXPIRED or NONE |
 
 These rules are pure functions (dates in, result out), so they are unit-tested.

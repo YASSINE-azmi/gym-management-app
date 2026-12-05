@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.MembersController" spacing="12">
+    <padding><Insets top="20" right="20" bottom="20" left="20"/></padding>
+
+    <Label text="Members" styleClass="page-title"/>
+
+    <HBox spacing="8">
+        <TextField fx:id="searchField" promptText="Search by name or phone" accessibleText="Search members" prefWidth="260"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Add" onAction="#onAdd"/>
+        <Button fx:id="editButton" text="Edit" onAction="#onEdit"/>
+        <Button fx:id="deleteButton" text="Delete" onAction="#onDelete"/>
+        <Button fx:id="subscribeButton" text="Subscribe / Renew" onAction="#onSubscribe"/>
+        <Button fx:id="payButton" text="Add payment" onAction="#onPay"/>
+    </HBox>
+
+    <Label fx:id="errorLabel" style="-fx-text-fill: #c62828;" wrapText="true"/>
+
+    <TableView fx:id="table" VBox.vgrow="ALWAYS">
+        <placeholder><Label text="No members found."/></placeholder>
+        <columns>
+            <TableColumn fx:id="nameColumn" text="Name" prefWidth="200"/>
+            <TableColumn fx:id="phoneColumn" text="Phone" prefWidth="120"/>
+            <TableColumn fx:id="planColumn" text="Plan" prefWidth="120"/>
+            <TableColumn fx:id="endColumn" text="Ends on" prefWidth="100"/>
+            <TableColumn fx:id="statusColumn" text="Status" prefWidth="120"/>
+            <TableColumn fx:id="dueColumn" text="Balance due" prefWidth="100"/>
+        </columns>
+    </TableView>
+</VBox>

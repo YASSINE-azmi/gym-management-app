@@ -2,14 +2,14 @@ package com.gym.controller;
 
 import com.gym.dao.PlanDao;
 import com.gym.model.Plan;
+import com.gym.util.Dialogs;
+import com.gym.util.Forms;
 import java.sql.SQLException;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
@@ -34,7 +34,7 @@ public class PlansController {
     private void initialize() {
         nameColumn.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
         durationColumn.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().durationDays()));
-        priceColumn.setCellValueFactory(c -> new SimpleStringProperty("%.2f".formatted(c.getValue().price())));
+        priceColumn.setCellValueFactory(c -> new SimpleStringProperty(Forms.money(c.getValue().price())));
         table.getSelectionModel().selectedItemProperty().addListener((obs, old, plan) -> fillForm(plan));
         reload();
         fillForm(null);
@@ -45,7 +45,7 @@ public class PlansController {
         Plan selected = table.getSelectionModel().getSelectedItem();
         String name = nameField.getText().trim();
         Integer duration = parseInt(durationField.getText());
-        Double price = parsePrice(priceField.getText());
+        Double price = Forms.parseMoney(priceField.getText());
 
         if (name.isEmpty() || name.length() > 50) {
             showError("Name is required (max 50 characters).");
@@ -84,10 +84,7 @@ public class PlansController {
         if (selected == null) {
             return;
         }
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete the plan \"" + selected.name() + "\"?", ButtonType.YES, ButtonType.NO);
-        confirm.setHeaderText(null);
-        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) {
+        if (!Dialogs.confirm("Delete the plan \"" + selected.name() + "\"?")) {
             return;
         }
         try {
@@ -125,16 +122,6 @@ public class PlansController {
     private static Integer parseInt(String text) {
         try {
             return Integer.parseInt(text.trim());
-        } catch (NumberFormatException e) {
-            return null;
-        }
-    }
-
-    /** Accepts "250", "250.5" and the French-style "250,5". */
-    private static Double parsePrice(String text) {
-        try {
-            double value = Double.parseDouble(text.trim().replace(',', '.'));
-            return Double.isFinite(value) ? value : null;
         } catch (NumberFormatException e) {
             return null;
         }
