@@ -20,7 +20,7 @@ public class App extends Application {
     @Override
     public void init() throws Exception {
         Files.createDirectories(DATA_FILE.getParent());
-        Database.init("jdbc:sqlite:" + DATA_FILE);
+        Database.init("jdbc:sqlite:" + DATA_FILE, DATA_FILE.getParent().resolve("backups"));
     }
 
     @Override
