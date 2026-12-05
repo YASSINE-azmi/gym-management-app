@@ -46,7 +46,7 @@
     <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
         <Tab fx:id="subscriptionsTab" text="%details.subscriptions">
             <TableView fx:id="subscriptionsTable">
-                <placeholder><Label text="%details.noSubs"/></placeholder>
+                <placeholder><Label text="%details.noSubs" minWidth="-Infinity"/></placeholder>
                 <columns>
                     <TableColumn fx:id="subPlanColumn" text="%field.plan" prefWidth="140"/>
                     <TableColumn fx:id="subStartColumn" text="%field.start" prefWidth="100"/>
@@ -59,7 +59,7 @@
         </Tab>
         <Tab fx:id="paymentsTab" text="%nav.payments">
             <TableView fx:id="paymentsTable">
-                <placeholder><Label text="%details.noPayments"/></placeholder>
+                <placeholder><Label text="%details.noPayments" minWidth="-Infinity"/></placeholder>
                 <columns>
                     <TableColumn fx:id="payDateColumn" text="%field.date" prefWidth="140"/>
                     <TableColumn fx:id="payAmountColumn" text="%field.amount" prefWidth="90"/>
@@ -70,7 +70,7 @@
         </Tab>
         <Tab fx:id="visitsTab" text="%details.visits">
             <TableView fx:id="visitsTable">
-                <placeholder><Label text="%details.noVisits"/></placeholder>
+                <placeholder><Label text="%details.noVisits" minWidth="-Infinity"/></placeholder>
                 <columns>
                     <TableColumn fx:id="visitDateColumn" text="%details.checkedInAt" prefWidth="160"/>
                 </columns>

@@ -6,6 +6,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
@@ -33,11 +34,11 @@
             <Label text="%field.price" labelFor="$priceField"/>
             <TextField fx:id="priceField" promptText="%plans.priceHint"/>
             <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
-            <HBox spacing="8">
+            <FlowPane hgap="8" vgap="8">
                 <Button text="%action.save" defaultButton="true" onAction="#onSave"/>
                 <Button text="%action.new" onAction="#onNew"/>
                 <Button fx:id="deleteButton" text="%action.delete" onAction="#onDelete"/>
-            </HBox>
+            </FlowPane>
         </VBox>
     </HBox>
 </VBox>

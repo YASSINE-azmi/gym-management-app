@@ -14,7 +14,7 @@
     </fx:define>
     <left>
         <VBox styleClass="sidebar" spacing="4">
-            <Label text="%app.title" styleClass="sidebar-title"/>
+            <Label text="%app.title" styleClass="sidebar-title" wrapText="true"/>
             <ToggleButton fx:id="dashboardButton" text="%nav.dashboard" userData="dashboard" toggleGroup="$nav" onAction="#onNavigate"/>
             <ToggleButton text="%nav.members" userData="members" toggleGroup="$nav" onAction="#onNavigate"/>
             <ToggleButton text="%nav.checkin" userData="checkin" toggleGroup="$nav" onAction="#onNavigate"/>

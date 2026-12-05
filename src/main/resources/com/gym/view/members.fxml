@@ -6,8 +6,7 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
-<?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox xmlns:fx="http://javafx.com/fxml" fx:controller="com.gym.controller.MembersController" spacing="12">
@@ -15,9 +14,10 @@
 
     <Label text="%nav.members" styleClass="page-title"/>
 
-    <HBox spacing="8">
-        <TextField fx:id="searchField" promptText="%members.search" accessibleText="%members.searchA11y" prefWidth="260"/>
-        <Region HBox.hgrow="ALWAYS"/>
+    <TextField fx:id="searchField" promptText="%members.search" accessibleText="%members.searchA11y" maxWidth="420"/>
+
+    <!-- FlowPane wraps the buttons onto a second line instead of cutting their text (French labels are longer) -->
+    <FlowPane hgap="8" vgap="8">
         <Button text="%action.add" onAction="#onAdd"/>
         <Button fx:id="detailsButton" text="%action.details" onAction="#onDetails"/>
         <Button fx:id="editButton" text="%action.edit" onAction="#onEdit"/>
@@ -25,7 +25,7 @@
         <Button fx:id="subscribeButton" text="%members.subscribe" onAction="#onSubscribe"/>
         <Button fx:id="payButton" text="%members.addPayment" onAction="#onPay"/>
         <Button text="%members.export" onAction="#onExport"/>
-    </HBox>
+    </FlowPane>
 
     <Label fx:id="errorLabel" styleClass="error-text" wrapText="true"/>
 
