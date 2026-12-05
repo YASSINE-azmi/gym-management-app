@@ -1,10 +1,11 @@
 # Builds a self-contained Windows app (Java included) so the gym PC needs nothing installed.
-# Output: target\dist\GymManagement\GymManagement.exe  and  target\dist\GymManagement-1.0.zip
+# Output: target\dist\GymManagement\GymManagement.exe  and  target\dist\GymManagement-<version>.zip
 # Usage (from the project folder):  powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 # shortcut: makes a portable folder + zip, not a setup .exe/.msi (that needs the WiX Toolset installed);
 #           add "--type exe" to the jpackage call once WiX is installed if an installer is wanted.
 
 $ErrorActionPreference = 'Stop'
+$version = '2.0'   # shown in Windows file properties and in the zip name
 Set-Location (Split-Path $PSScriptRoot)   # project root
 
 function Invoke-Step([string]$what, [scriptblock]$cmd) {
@@ -41,7 +42,7 @@ Invoke-Step 'Create Java runtime (jlink)' {
 }
 
 Invoke-Step 'Create app (jpackage)' {
-    & $jpackage --type app-image --name GymManagement --app-version 1.0 `
+    & $jpackage --type app-image --name GymManagement --app-version $version `
         --dest target\dist `
         --runtime-image target\runtime `
         --module-path target\appmods `
@@ -49,5 +50,5 @@ Invoke-Step 'Create app (jpackage)' {
         --java-options '--enable-native-access=javafx.graphics,org.xerial.sqlitejdbc'
 }
 
-Compress-Archive -Path target\dist\GymManagement -DestinationPath target\dist\GymManagement-1.0.zip -Force
-Write-Host "Done: target\dist\GymManagement\GymManagement.exe and target\dist\GymManagement-1.0.zip"
+Compress-Archive -Path target\dist\GymManagement -DestinationPath "target\dist\GymManagement-$version.zip" -Force
+Write-Host "Done: target\dist\GymManagement\GymManagement.exe and target\dist\GymManagement-$version.zip"

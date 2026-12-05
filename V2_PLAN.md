@@ -1,5 +1,7 @@
 # Gym Management App: v2 plan
 
+> **Status: done.** All milestones 13–22 are delivered in v2.0 (see README and ARCHITECTURE §13).
+
 v1 (milestones 1-12) is done: members, plans, subscriptions, payments, check-in, dashboard,
 receipts, CSV export, settings, packaged `GymManagement.exe`. See [ARCHITECTURE.md](ARCHITECTURE.md).
 

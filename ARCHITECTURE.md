@@ -1,5 +1,7 @@
 # Gym Management App — Architecture
 
+> Sections 1–12 describe v1 and are still accurate. **Section 13 lists everything v2.0 added or changed.**
+
 Desktop application for managing a gym's members, subscriptions, payments and attendance.
 Used by **one administrator** on **one Windows PC**.
 
@@ -331,3 +333,63 @@ Commit and push after each milestone.
 - **Unit tests (JUnit 5):** `SubscriptionRules` (end date, renew start, all statuses, edge days), `PasswordHasher` (correct / wrong password, different salts).
 - **DAO tests:** run against an in-memory SQLite database (`jdbc:sqlite::memory:`) with `schema.sql`.
 - **Manual test checklist:** the "Done when" column of §11.
+
+---
+
+## 13. Version 2.0
+
+v2 adds the features chosen in [V2_PLAN.md](V2_PLAN.md) (milestones 13–22), keeping the same layers
+(View → Controller → DAO → Model, helpers in `util/`).
+
+### 13.1 What was added
+
+| Area | How it is built |
+|---|---|
+| **Database upgrades** | `Database.java` keeps a list of migrations; `PRAGMA user_version` stores the schema version (v1 = 0). At startup, pending migrations run in a transaction each, after a backup copy (`VACUUM INTO`) named `gym-before-vN-….db`. |
+| **French / English** | `messages_en/fr.properties`; FXML uses `text="%key"`, code uses `I18n.t(key, args)`. Language saved in `setting`, applied by reloading the main window. Dialog buttons get their text from the bundle (JavaFX's built-in ones follow the Windows language). |
+| **Dark / light theme** | Every color is a variable on `.root` in `style.css`; `dark.css` only overrides the variables. `Theme` applies them; no color is hard-coded in screens. |
+| **Plans as cards** | `PlansController` builds one card per plan; add/edit in `plan-form` dialog; `PlanDao.activeMembersByPlan`. |
+| **Discounts** | `subscription.discount`; `subscription.price` is what the member owes (after discount). `SubscriptionRules.discount` parses "50" or "10%". |
+| **Expenses and profit** | `expense` table, `ExpenseDao`, Expenses screen; `StatsDao` computes revenue and expenses per month with one shared query. |
+| **Member cards & scanner** | `MemberCode` (M + id, also decodes a US-layout scanner typing on AZERTY), `QrCode` (ZXing), `MemberCardPrinter`; search matches codes; `AttendanceDao.lastOn` warns before a second check-in the same day. |
+| **WhatsApp reminders** | `Reminders` (who, why, which message), `WhatsApp` (international number, `wa.me` link); `App.openLink` opens it; `member.last_reminded_at`. Nothing is sent without the admin pressing Send. |
+| **Automatic backups** | `BackupService`: daily copy at startup (24 h rule), keeps 14, folder chosen in Settings; failures never block startup and show on the Dashboard. |
+| **Printing** | `Printing` lays out off-screen nodes at their natural size (otherwise every text printed as "…") and scales them to the paper; used by receipts and member cards. |
+
+### 13.2 Database (migration 1)
+
+```sql
+ALTER TABLE subscription ADD COLUMN discount REAL NOT NULL DEFAULT 0;
+ALTER TABLE member ADD COLUMN last_reminded_at TEXT;
+CREATE TABLE expense (id INTEGER PRIMARY KEY AUTOINCREMENT, spent_on TEXT NOT NULL, category TEXT NOT NULL,
+                      amount REAL NOT NULL CHECK (amount > 0), note TEXT);
+CREATE INDEX idx_expense_date ON expense(spent_on);
+CREATE TABLE setting (key TEXT PRIMARY KEY, value TEXT NOT NULL);   -- language, theme, country_code, backup_dir, last_backup_at
+```
+
+Data file: `%APPDATA%\GymManagement\gym.db` (fixed, see `App.DATA_FILE`), backups in `%APPDATA%\GymManagement\backups`
+unless another folder is chosen.
+
+### 13.3 Screens (sidebar)
+
+Dashboard · Members · Check-in · **Reminders** · Plans · Payments · **Expenses** · Settings · Log out.
+New dialogs: `plan-form`, `expense-form`. Every screen and dialog exists in both languages and both themes.
+
+### 13.4 Testing
+
+58 JUnit tests. Besides the rules and DAOs, v2 adds:
+
+- **Upgrade test**: a database built exactly like v1 (with data) is upgraded with nothing lost, and backed up first.
+- **I18nTest**: both languages have the same keys, and every key used in FXML or code exists.
+- **ThemeTest**: `dark.css` overrides exactly the variables of `style.css`.
+- **TextFitTest**: opens every screen, dialog, the receipt and the member card in both languages at the real window
+  size and fails if any interface text is cut off with "…".
+- **QrCodeTest**: the QR code on the card decodes back to the member code.
+
+The packaged v2.0 app was also run on a copy of a real v1 database: version 0 → 1, all counts and the payment
+total unchanged, pre-upgrade copy and first daily backup created.
+
+### 13.5 Packaging
+
+`scripts\package.ps1` (version set at the top): tests → `jlink` runtime with JavaFX → `jpackage` app image with the
+app, SQLite and ZXing as modules → `GymManagement-2.0.zip`. A setup `.exe`/`.msi` would additionally need the WiX Toolset.
